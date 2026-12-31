@@ -15,6 +15,7 @@ import {
   notifyVisitorCommentApproved,
 } from "@/lib/email";
 import { enforceRateLimit, pruneRateLimitBuckets } from "@/lib/rate-limit";
+import { revalidatePath } from "next/cache";
 import { revalidateInsights } from "@/lib/revalidate-insights";
 
 const guestSchema = z.object({

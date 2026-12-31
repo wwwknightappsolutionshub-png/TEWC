@@ -279,8 +279,11 @@ describe("CMS CRUD (server actions + permission API)", () => {
 
   whenReady(() => dbUp, "users: admin create and delete", async () => {
     await installSessionForEmail(ADMIN);
-    const { createUserAction, deleteUserAction } = await import("@/app/actions/users");
+    const { createUserAction, deleteUserAction, updateUserAction } = await import(
+      "@/app/actions/users"
+    );
     const email = `regression-${Date.now()}@tewc.local`;
+    const email2 = `updated-${Date.now()}@tewc.local`;
 
     const fd = new FormData();
     fd.set("email", email);
@@ -292,6 +295,15 @@ describe("CMS CRUD (server actions + permission API)", () => {
     expect(row[0]?.role).toBe("editor");
     const id = row[0]!.id;
     created.userIds.push(id);
+
+    const edit = new FormData();
+    edit.set("email", email2);
+    edit.set("password", "newpassword9");
+    edit.set("role", "editor");
+    const updated = await updateUserAction(id, edit);
+    expect(updated).toEqual({ ok: true });
+    const row2 = await db.select().from(users).where(eq(users.id, id)).limit(1);
+    expect(row2[0]?.email).toBe(email2);
 
     await deleteUserAction(id);
     created.userIds = created.userIds.filter((x) => x !== id);

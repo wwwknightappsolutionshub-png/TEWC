@@ -2,11 +2,36 @@ import { NextResponse } from "next/server";
 import { eq } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { posts } from "@/drizzle/schema";
-import { listApprovedCommentsForPost } from "@/lib/comments";
+import {
+  listApprovedCommentsForPost,
+  type CommentNode,
+} from "@/lib/comments";
 import { withDb } from "@/lib/api-error";
 import { withPublicCache } from "@/lib/api-cache";
 
 type RouteCtx = { params: Promise<{ slug: string }> };
+
+type SerializedComment = {
+  id: string;
+  parentId: string | null;
+  authorName: string;
+  body: string;
+  createdAt: string;
+  isStaff: boolean;
+  replies: SerializedComment[];
+};
+
+function serialize(node: CommentNode): SerializedComment {
+  return {
+    id: node.id,
+    parentId: node.parentId,
+    authorName: node.authorName,
+    body: node.body,
+    createdAt: node.createdAt.toISOString(),
+    isStaff: node.isStaff,
+    replies: node.replies.map(serialize),
+  };
+}
 
 export async function GET(_request: Request, ctx: RouteCtx) {
   return withDb(async () => {
@@ -20,21 +45,6 @@ export async function GET(_request: Request, ctx: RouteCtx) {
       return NextResponse.json({ error: "Not found" }, { status: 404 });
     }
     const thread = await listApprovedCommentsForPost(post[0].id);
-    return NextResponse.json(
-      {
-        items: thread.map(function serialize(node) {
-          return {
-            id: node.id,
-            parentId: node.parentId,
-            authorName: node.authorName,
-            body: node.body,
-            createdAt: node.createdAt.toISOString(),
-            isStaff: node.isStaff,
-            replies: node.replies.map(serialize),
-          };
-        }),
-      },
-      withPublicCache(),
-    );
+    return NextResponse.json({ items: thread.map(serialize) }, withPublicCache());
   });
 }

@@ -52,7 +52,7 @@ export default async function MediaPage({
             {user?.role === "admin" && (
               <CmsInlineActionForm
                 className={ui.inlineForm}
-                action={(fd) => deleteMediaAction(m.id, fd)}
+                action={deleteMediaAction.bind(null, m.id)}
                 successMessage="Media deleted."
                 confirmMessage="Delete this file?"
               >

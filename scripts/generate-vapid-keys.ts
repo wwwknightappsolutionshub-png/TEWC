@@ -1,4 +1,6 @@
-import webpush from "web-push";
+import { createRequire } from "module";
+
+const webpush = createRequire(import.meta.url)("web-push") as typeof import("web-push");
 
 const keys = webpush.generateVAPIDKeys();
 
