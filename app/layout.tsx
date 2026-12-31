@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Anek_Latin } from "next/font/google";
+import { DEFAULT_OG_SITE_TITLE, DEFAULT_SEO_DESCRIPTION } from "@/lib/seo-defaults";
 import "./globals.css";
 
 const anekLatin = Anek_Latin({
@@ -15,8 +16,8 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  title: "Insights",
-  description: "Accounting and tax insights",
+  title: DEFAULT_OG_SITE_TITLE,
+  description: DEFAULT_SEO_DESCRIPTION,
 };
 
 export default function RootLayout({

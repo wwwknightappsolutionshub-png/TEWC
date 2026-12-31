@@ -5,6 +5,11 @@ import { publishDueScheduledPosts } from "@/lib/scheduled";
 import { listCategories, listPublishedForSite, getFeaturedPublished } from "@/lib/posts";
 import { listPublishedPlugAndPlay } from "@/lib/plug-and-play";
 import { resolvePublicSiteOrigin } from "@/lib/public-site-url";
+import {
+  DEFAULT_OG_SITE_TITLE,
+  DEFAULT_SEO_DESCRIPTION,
+  resolveOgImageUrl,
+} from "@/lib/seo-defaults";
 import { getSiteSettings } from "@/lib/settings";
 import { InsightsClient, type PostListItem } from "@/components/InsightsClient";
 import { InsightsHero } from "@/components/InsightsHero";
@@ -15,13 +20,27 @@ import styles from "./insights-page.module.css";
 export async function generateMetadata(): Promise<Metadata> {
   const s = await getSiteSettings();
   const base = resolvePublicSiteOrigin(s);
-  const title = s.insightsHeroTitle;
-  const description = s.insightsHeroLead || s.seoDefaultMetaDescription;
+  const title = s.insightsHeroTitle || DEFAULT_OG_SITE_TITLE;
+  const description =
+    s.insightsHeroLead || s.seoDefaultMetaDescription || DEFAULT_SEO_DESCRIPTION;
+  const ogImage = resolveOgImageUrl(base, s.seoDefaultOgImageUrl);
   return {
     title,
     description,
     alternates: { canonical: `${base}/insights` },
-    openGraph: { title, description, url: `${base}/insights` },
+    openGraph: {
+      title,
+      description,
+      url: `${base}/insights`,
+      siteName: s.siteName || DEFAULT_OG_SITE_TITLE,
+      images: [{ url: ogImage, alt: title }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: [ogImage],
+    },
   };
 }
 

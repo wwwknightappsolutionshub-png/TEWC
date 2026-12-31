@@ -2,6 +2,11 @@ import { eq } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import { db } from "@/lib/db";
 import { media, siteSettings } from "@/drizzle/schema";
+import {
+  DEFAULT_OG_SITE_TITLE,
+  DEFAULT_OG_IMAGE_PATH,
+  DEFAULT_SEO_DESCRIPTION,
+} from "@/lib/seo-defaults";
 
 export const DEFAULT_PRIVACY_POLICY_HTML = `<h1>Privacy policy</h1>
 <p>We respect your privacy. This page explains what information we collect when you use our insights site, how we use it, and your choices.</p>
@@ -12,25 +17,22 @@ export const DEFAULT_PRIVACY_POLICY_HTML = `<h1>Privacy policy</h1>
 
 const defaults = {
   id: 1,
-  siteName: "TEWC Insights",
+  siteName: DEFAULT_OG_SITE_TITLE,
   ctaLabel: "Become a member",
   ctaHref: "/insights",
-  footerText:
-    "Practical accounting, tax, and business guidance for owners, finance teams, and advisers.",
+  footerText: DEFAULT_SEO_DESCRIPTION,
   footerCopyright: "TEWC. All rights reserved.",
   insightsHeroTitle: "Money Wisdom Journal",
-  insightsHeroLead:
-    "Practical guidance for owners, finance teams, and advisers—clear takes on tax, compliance, and growth.",
+  insightsHeroLead: DEFAULT_SEO_DESCRIPTION,
   insightsHeroMediaId: null as string | null,
   insightsHeroImageUrl: null as string | null,
   socialInstagramUrl: null as string | null,
   socialFacebookUrl: null as string | null,
   socialXUrl: null as string | null,
   privacyPolicyHtml: DEFAULT_PRIVACY_POLICY_HTML,
-  seoDefaultMetaDescription:
-    "Practical accounting, tax, and business guidance for owners, finance teams, and advisers.",
+  seoDefaultMetaDescription: DEFAULT_SEO_DESCRIPTION,
   seoDefaultOgMediaId: null as string | null,
-  seoDefaultOgImageUrl: null as string | null,
+  seoDefaultOgImageUrl: DEFAULT_OG_IMAGE_PATH,
   seoRobotsIndex: true,
   seoCanonicalBaseUrl: null as string | null,
   googleSiteVerification: null as string | null,
@@ -104,7 +106,8 @@ export async function getSiteSettings(): Promise<SiteSettingsView> {
       seoDefaultMetaDescription:
         row.seoDefaultMetaDescription ?? defaults.seoDefaultMetaDescription,
       seoDefaultOgMediaId: row.seoDefaultOgMediaId ?? null,
-      seoDefaultOgImageUrl: row.seoDefaultOgImageUrl ?? null,
+      seoDefaultOgImageUrl:
+        row.seoDefaultOgImageUrl ?? defaults.seoDefaultOgImageUrl,
       seoRobotsIndex: row.seoRobotsIndex ?? true,
       seoCanonicalBaseUrl: row.seoCanonicalBaseUrl ?? null,
       googleSiteVerification: row.googleSiteVerification ?? null,

@@ -5,23 +5,29 @@ import { AnalyticsScripts } from "@/components/AnalyticsScripts";
 import { PwaPushClient } from "@/components/PwaPushClient";
 import { SiteFooter } from "@/components/SiteFooter";
 import { resolvePublicSiteOrigin } from "@/lib/public-site-url";
+import {
+  DEFAULT_OG_SITE_TITLE,
+  DEFAULT_SEO_DESCRIPTION,
+  resolveOgImageUrl,
+} from "@/lib/seo-defaults";
 import { getSiteSettings } from "@/lib/settings";
 import styles from "./site-chrome.module.css";
 
 const settingsFallback = {
-  siteName: "TEWC Insights",
+  siteName: DEFAULT_OG_SITE_TITLE,
   ctaLabel: "Become a member",
   ctaHref: "/insights",
-  footerText:
-    "Practical accounting, tax, and business guidance for owners, finance teams, and advisers.",
+  footerText: DEFAULT_SEO_DESCRIPTION,
   footerCopyright: "TEWC. All rights reserved.",
 };
 
 export async function generateMetadata(): Promise<Metadata> {
   const s = await getSiteSettings();
   const origin = resolvePublicSiteOrigin(s);
-  const description = s.seoDefaultMetaDescription ?? s.footerText;
-  const ogImage = s.seoDefaultOgImageUrl ? `${origin}${s.seoDefaultOgImageUrl}` : undefined;
+  const description =
+    s.seoDefaultMetaDescription ?? s.footerText ?? DEFAULT_SEO_DESCRIPTION;
+  const ogImage = resolveOgImageUrl(origin, s.seoDefaultOgImageUrl);
+  const ogTitle = s.siteName || DEFAULT_OG_SITE_TITLE;
 
   const verification: Metadata["verification"] = {};
   if (s.googleSiteVerification) verification.google = s.googleSiteVerification;
@@ -42,14 +48,16 @@ export async function generateMetadata(): Promise<Metadata> {
     ...(Object.keys(verification).length > 0 ? { verification } : {}),
     openGraph: {
       type: "website",
-      siteName: s.siteName,
+      siteName: ogTitle,
+      title: ogTitle,
       description,
-      ...(ogImage ? { images: [{ url: ogImage }] } : {}),
+      images: [{ url: ogImage, alt: ogTitle }],
     },
     twitter: {
-      card: ogImage ? "summary_large_image" : "summary",
+      card: "summary_large_image",
+      title: ogTitle,
       description,
-      ...(ogImage ? { images: [ogImage] } : {}),
+      images: [ogImage],
     },
   };
 }
