@@ -1,0 +1,48 @@
+import { writeFile, mkdir } from "fs/promises";
+import path from "path";
+import { NextResponse } from "next/server";
+import { db } from "@/lib/db";
+import { media } from "@/drizzle/schema";
+import { getSessionUser } from "@/lib/auth";
+import { isAllowedAudioMime, safeUploadFilename } from "@/lib/media-upload";
+
+export const runtime = "nodejs";
+
+export async function POST(request: Request) {
+  const user = await getSessionUser();
+  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+
+  const form = await request.formData();
+  const file = form.get("file");
+  if (!(file instanceof File)) {
+    return NextResponse.json({ error: "No file" }, { status: 400 });
+  }
+  const mime = (file.type || "application/octet-stream").toLowerCase();
+  if (!isAllowedAudioMime(mime)) {
+    return NextResponse.json({ error: "Unsupported audio type" }, { status: 400 });
+  }
+  const alt = String(form.get("alt") ?? "").slice(0, 500);
+  const bytes = Buffer.from(await file.arrayBuffer());
+  const maxBytes = 50 * 1024 * 1024;
+  if (bytes.length > maxBytes) {
+    return NextResponse.json({ error: "File too large (max 50MB)" }, { status: 400 });
+  }
+  const dir = path.join(process.cwd(), "public", "uploads");
+  await mkdir(dir, { recursive: true });
+  const key = `audio-${Date.now()}-${safeUploadFilename(file.name)}`;
+  const full = path.join(dir, key);
+  await writeFile(full, bytes);
+  const url = `/uploads/${key}`;
+  const [row] = await db
+    .insert(media)
+    .values({
+      storageKey: key,
+      url,
+      mimeType: mime,
+      byteSize: bytes.length,
+      alt,
+      uploadedBy: user.id,
+    })
+    .returning({ id: media.id, url: media.url, alt: media.alt, mimeType: media.mimeType });
+  return NextResponse.json({ item: row });
+}

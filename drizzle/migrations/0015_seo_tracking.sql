@@ -1,0 +1,10 @@
+ALTER TABLE "site_settings" ADD COLUMN IF NOT EXISTS "seo_default_meta_description" text;
+ALTER TABLE "site_settings" ADD COLUMN IF NOT EXISTS "seo_default_og_media_id" uuid REFERENCES "media"("id");
+ALTER TABLE "site_settings" ADD COLUMN IF NOT EXISTS "seo_robots_index" boolean DEFAULT true NOT NULL;
+ALTER TABLE "site_settings" ADD COLUMN IF NOT EXISTS "seo_canonical_base_url" varchar(500);
+ALTER TABLE "site_settings" ADD COLUMN IF NOT EXISTS "google_site_verification" varchar(120);
+ALTER TABLE "site_settings" ADD COLUMN IF NOT EXISTS "bing_site_verification" varchar(120);
+ALTER TABLE "site_settings" ADD COLUMN IF NOT EXISTS "google_analytics_id" varchar(32);
+ALTER TABLE "site_settings" ADD COLUMN IF NOT EXISTS "google_analytics_enabled" boolean DEFAULT false NOT NULL;
+ALTER TABLE "site_settings" ADD COLUMN IF NOT EXISTS "facebook_pixel_id" varchar(32);
+ALTER TABLE "site_settings" ADD COLUMN IF NOT EXISTS "facebook_pixel_enabled" boolean DEFAULT false NOT NULL;

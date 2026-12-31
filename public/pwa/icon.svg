@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="TEWC">
+  <rect width="512" height="512" rx="96" fill="#064722"/>
+  <rect x="96" y="128" width="80" height="8" rx="4" fill="#ce9418"/>
+  <text x="256" y="320" text-anchor="middle" font-family="system-ui,sans-serif" font-size="200" font-weight="700" fill="#ffffff">T</text>
+</svg>

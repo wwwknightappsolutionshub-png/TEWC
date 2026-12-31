@@ -1,0 +1,45 @@
+.previewHeader {
+  background: var(--color-brand-primary);
+  color: var(--color-brand-primary-fg);
+  padding: 0.85rem var(--page-gutter, 1rem);
+  padding-left: max(var(--page-gutter, 1rem), env(safe-area-inset-left, 0px));
+  padding-right: max(var(--page-gutter, 1rem), env(safe-area-inset-right, 0px));
+}
+
+.previewHeaderInner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.previewBrand {
+  font-weight: 700;
+  color: inherit;
+  text-decoration: none;
+}
+
+.previewBadge {
+  font-size: 0.875rem;
+  opacity: 0.92;
+}
+
+.previewBack {
+  margin-left: auto;
+  font-size: 0.875rem;
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.previewFooter {
+  margin-top: 3rem;
+  padding: 1.5rem var(--page-gutter, 1rem);
+  padding-left: max(var(--page-gutter, 1rem), env(safe-area-inset-left, 0px));
+  padding-right: max(var(--page-gutter, 1rem), env(safe-area-inset-right, 0px));
+  text-align: center;
+  background: var(--color-brand-primary);
+  color: var(--color-brand-primary-fg);
+}

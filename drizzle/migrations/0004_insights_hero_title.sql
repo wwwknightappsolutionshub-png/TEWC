@@ -1,0 +1,1 @@
+ALTER TABLE "site_settings" ADD COLUMN IF NOT EXISTS "insights_hero_title" varchar(200) DEFAULT 'Accounting & Tax Blog' NOT NULL;

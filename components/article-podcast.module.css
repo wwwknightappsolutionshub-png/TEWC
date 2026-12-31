@@ -1,0 +1,27 @@
+.block {
+  margin: 1.5rem 0;
+  padding: 1rem 1.15rem;
+  background: rgb(206 148 24 / 10%);
+  border: 1px solid rgb(206 148 24 / 25%);
+  border-radius: 10px;
+}
+
+.label {
+  margin: 0 0 0.65rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-brand-primary);
+}
+
+.audio {
+  width: 100%;
+}
+
+.yt {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border: 0;
+  border-radius: 8px;
+}

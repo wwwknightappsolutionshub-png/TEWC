@@ -1,0 +1,88 @@
+.split {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+  min-height: 0;
+}
+
+@media (min-width: 901px) {
+  .split {
+    grid-template-columns: 1fr 1fr;
+    min-height: 420px;
+  }
+}
+
+.editorPane,
+.previewPane {
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  border: 1px solid #e2e5de;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 1px 2px rgb(6 71 34 / 4%);
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  padding: 0.5rem 0.65rem;
+  background: #f9faf8;
+  border-bottom: 1px solid #e2e5de;
+}
+
+.toolBtn {
+  min-height: var(--touch-min, 44px);
+  padding: 0.4rem 0.65rem;
+  font-family: inherit;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  color: var(--color-brand-accent-fg);
+  background: var(--color-brand-accent);
+  border: none;
+  border-radius: 4px;
+}
+
+.toolBtn:hover {
+  filter: brightness(0.96);
+}
+
+.editable {
+  min-height: 360px;
+  padding: 1rem 1.1rem;
+  outline: none;
+}
+
+.placeholder {
+  position: absolute;
+  top: 1rem;
+  left: 1.1rem;
+  color: #9aa095;
+  pointer-events: none;
+  font-size: 0.95rem;
+}
+
+.editableWrap {
+  position: relative;
+  flex: 1;
+}
+
+.previewLabel {
+  margin: 0;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #5a5f57;
+  background: #f9faf8;
+  border-bottom: 1px solid #e2e5de;
+}
+
+.previewBody {
+  flex: 1;
+  padding: 1rem 1.1rem;
+  overflow: auto;
+}

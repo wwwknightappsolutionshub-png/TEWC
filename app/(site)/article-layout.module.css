@@ -1,0 +1,50 @@
+/* Mobile-first article / legal page shell */
+.articlePage {
+  width: 100%;
+  max-width: 45rem;
+  margin: 0 auto;
+  padding: 1rem var(--page-gutter) 2rem;
+  padding-left: max(var(--page-gutter), env(safe-area-inset-left, 0px));
+  padding-right: max(var(--page-gutter), env(safe-area-inset-right, 0px));
+}
+
+@media (min-width: 480px) {
+  .articlePage {
+    padding-top: 1.35rem;
+    padding-bottom: 2.5rem;
+  }
+}
+
+@media (min-width: 768px) {
+  .articlePage {
+    padding-top: 2rem;
+    padding-bottom: 3rem;
+  }
+}
+
+.categoryLabel {
+  margin: 0 0 0.35rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--color-brand-accent);
+}
+
+.articleTitle {
+  margin: 0;
+  font-size: clamp(1.45rem, 5vw, 2.1rem);
+  line-height: 1.2;
+  color: var(--color-brand-primary);
+  overflow-wrap: anywhere;
+}
+
+.articleMeta {
+  margin: 0.65rem 0 0;
+  font-size: 0.875rem;
+  color: #666;
+}
+
+.articleFootnote {
+  margin-top: 2rem;
+  font-size: 0.85rem;
+  color: #6b7368;
+}

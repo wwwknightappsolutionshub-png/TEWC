@@ -1,0 +1,67 @@
+.dragCol {
+  width: 2.75rem;
+  padding-right: 0.35rem !important;
+}
+
+.dragHandle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--touch-min, 44px);
+  height: var(--touch-min, 44px);
+  padding: 0;
+  color: #6b7368;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  cursor: grab;
+  touch-action: none;
+}
+
+.dragHandle:active {
+  cursor: grabbing;
+}
+
+.dragHandle:hover {
+  color: var(--color-brand-primary);
+  background: #f0f4f1;
+  border-color: #e2e5de;
+}
+
+.dragHandle:focus-visible {
+  outline: 2px solid var(--color-brand-accent);
+  outline-offset: 2px;
+}
+
+.rowDragging td {
+  opacity: 0.45;
+}
+
+.rowOver td {
+  background: #f3f7f4 !important;
+  box-shadow: inset 0 3px 0 0 var(--color-brand-accent);
+}
+
+.statusBar {
+  margin: 0;
+  padding: 1rem 1rem 0.75rem;
+  font-size: 0.85rem;
+  line-height: 1.45;
+  color: #5a5f57;
+  border-bottom: 1px solid #eef0eb;
+}
+
+.statusBar + .statusBar {
+  padding-top: 0.35rem;
+  border-bottom: none;
+}
+
+.statusBarError {
+  color: #b42318;
+}
+
+.orderNum {
+  font-variant-numeric: tabular-nums;
+  color: #6b7368;
+  font-size: 0.85rem;
+}

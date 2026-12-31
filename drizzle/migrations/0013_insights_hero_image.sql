@@ -1,0 +1,2 @@
+ALTER TABLE "site_settings" ADD COLUMN IF NOT EXISTS "insights_hero_lead" text DEFAULT 'Practical guidance for owners, finance teams, and advisers—clear takes on tax, compliance, and growth.' NOT NULL;
+ALTER TABLE "site_settings" ADD COLUMN IF NOT EXISTS "insights_hero_media_id" uuid REFERENCES "media"("id");
