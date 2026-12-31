@@ -141,6 +141,13 @@
       "when": 1735269100000,
       "tag": "0019_hero_title_money_wisdom_journal",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1735689600000,
+      "tag": "0020_security_audit",
+      "breakpoints": true
     }
   ]
 }

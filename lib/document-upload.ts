@@ -17,11 +17,8 @@ export function maxDocumentBytes(): number {
   return MAX_BYTES;
 }
 
-export function sniffDocumentKind(buffer: Buffer, filename: string): "pdf" | "docx" | null {
+export function sniffDocumentKind(buffer: Buffer, _filename: string): "pdf" | "docx" | null {
   if (buffer.subarray(0, 5).toString("ascii") === "%PDF-") return "pdf";
   if (buffer[0] === 0x50 && buffer[1] === 0x4b) return "docx";
-  const lower = filename.toLowerCase();
-  if (lower.endsWith(".pdf")) return "pdf";
-  if (lower.endsWith(".docx")) return "docx";
   return null;
 }

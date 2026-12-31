@@ -5,7 +5,9 @@ import { z } from "zod";
 import { and, count, eq, ne } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { posts, users } from "@/drizzle/schema";
-import { getSessionUser } from "@/lib/auth";
+import { writeAuditLog } from "@/lib/audit";
+import { getSessionUser, revokeAllSessionsForUser } from "@/lib/auth";
+import { getClientIp } from "@/lib/client-ip";
 import { revalidatePath } from "next/cache";
 
 const createUserSchema = z.object({
@@ -43,6 +45,14 @@ export async function createUserAction(
     email: parsed.data.email,
     passwordHash: hash,
     role: parsed.data.role,
+  });
+  const ip = await getClientIp();
+  await writeAuditLog({
+    eventType: "user_created",
+    actorUserId: session.id,
+    email: parsed.data.email,
+    ip,
+    detail: `role=${parsed.data.role}`,
   });
   revalidatePath("/permission/users");
   return { ok: true };
@@ -87,11 +97,23 @@ export async function updateUserAction(
     email: parsed.data.email,
     role: parsed.data.role,
   };
-  if (password.length > 0) {
+  const passwordChanged = password.length > 0;
+  if (passwordChanged) {
     patch.passwordHash = await bcrypt.hash(password, 12);
   }
 
   await db.update(users).set(patch).where(eq(users.id, id));
+  if (passwordChanged) {
+    await revokeAllSessionsForUser(id);
+  }
+  const ip = await getClientIp();
+  await writeAuditLog({
+    eventType: "password_changed",
+    actorUserId: session.id,
+    email: parsed.data.email,
+    ip,
+    detail: passwordChanged ? "Password updated; all sessions revoked for user" : "Profile updated",
+  });
   revalidatePath("/permission/users");
   return { ok: true };
 }
@@ -116,7 +138,14 @@ export async function deleteUserAction(
     .where(eq(posts.authorId, id));
   if (value > 0) return { error: "Reassign or delete this user's posts before removing them." };
 
+  const ip = await getClientIp();
   await db.delete(users).where(eq(users.id, id));
+  await writeAuditLog({
+    eventType: "user_deleted",
+    actorUserId: session.id,
+    ip,
+    detail: `deleted user id=${id}`,
+  });
   revalidatePath("/permission/users");
   return { ok: true };
 }

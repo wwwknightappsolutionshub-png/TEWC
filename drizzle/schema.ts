@@ -232,6 +232,18 @@ export const rateLimitBuckets = pgTable("rate_limit_buckets", {
   windowEnd: timestamp("window_end", { withTimezone: true }).notNull(),
 });
 
+export const securityAuditLog = pgTable("security_audit_log", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  eventType: varchar("event_type", { length: 64 }).notNull(),
+  actorUserId: uuid("actor_user_id"),
+  email: varchar("email", { length: 255 }),
+  ipMasked: varchar("ip_masked", { length: 45 }),
+  detail: text("detail"),
+  createdAt: timestamp("created_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
+});
+
 export const postRevisions = pgTable("post_revisions", {
   id: uuid("id").primaryKey().defaultRandom(),
   postId: uuid("post_id")

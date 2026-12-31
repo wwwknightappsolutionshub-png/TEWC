@@ -6,7 +6,8 @@ import { db } from "@/lib/db";
 import { sessions, users } from "@/drizzle/schema";
 
 const COOKIE = "tewc_session";
-const MAX_AGE_DAYS = 14;
+/** Short-lived session (hours). */
+const MAX_AGE_HOURS = Number(process.env.SESSION_MAX_HOURS ?? "24");
 
 export type SessionUser = {
   id: string;
@@ -17,6 +18,10 @@ export type SessionUser = {
 function hashToken(token: string): string {
   const pepper = process.env.SESSION_SECRET ?? "";
   return createHash("sha256").update(`${token}:${pepper}`).digest("hex");
+}
+
+export async function revokeAllSessionsForUser(userId: string): Promise<void> {
+  await db.delete(sessions).where(eq(sessions.userId, userId));
 }
 
 export async function getSessionUser(): Promise<SessionUser | null> {
@@ -49,7 +54,7 @@ export async function login(email: string, password: string): Promise<boolean> {
   await db.delete(sessions).where(lt(sessions.expiresAt, new Date()));
   const token = randomBytes(32).toString("hex");
   const expiresAt = new Date();
-  expiresAt.setDate(expiresAt.getDate() + MAX_AGE_DAYS);
+  expiresAt.setHours(expiresAt.getHours() + MAX_AGE_HOURS);
   await db.insert(sessions).values({
     userId: user.id,
     tokenHash: hashToken(token),
