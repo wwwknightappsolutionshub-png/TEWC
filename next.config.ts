@@ -15,6 +15,12 @@ const nextConfig: NextConfig = {
         ],
       },
       {
+        source: "/insights/:path*",
+        headers: [
+          { key: "Cache-Control", value: "private, no-cache, must-revalidate" },
+        ],
+      },
+      {
         source: "/(.*)",
         headers: [
           { key: "X-Content-Type-Options", value: "nosniff" },

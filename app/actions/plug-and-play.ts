@@ -7,7 +7,7 @@ import { db } from "@/lib/db";
 import { plugPlayItems } from "@/drizzle/schema";
 import { getSessionUser } from "@/lib/auth";
 import { persistSortOrder } from "@/lib/sort-order";
-import { revalidatePath, revalidateTag } from "next/cache";
+import { revalidatePath, revalidateTag, unstable_expireTag } from "next/cache";
 
 const reorderSchema = z.array(z.string().uuid()).min(1).max(500);
 
@@ -41,9 +41,10 @@ function parseForm(formData: FormData) {
 }
 
 function revalidatePlugAndPlay() {
-  revalidatePath("/insights");
-  revalidatePath("/permission/plug-and-play");
+  unstable_expireTag("plug-and-play");
   revalidateTag("plug-and-play");
+  revalidatePath("/insights", "page");
+  revalidatePath("/permission/plug-and-play");
 }
 
 export async function savePlugAndPlayAction(formData: FormData) {

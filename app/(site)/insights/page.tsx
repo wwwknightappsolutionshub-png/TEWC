@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { unstable_cache } from "next/cache";
 
 import { publishDueScheduledPosts } from "@/lib/scheduled";
 import { listCategories, listPublishedForSite, getFeaturedPublished } from "@/lib/posts";
@@ -16,6 +15,9 @@ import { InsightsHero } from "@/components/InsightsHero";
 import { FeaturedInsight } from "@/components/FeaturedInsight";
 import { PlugAndPlaySection } from "@/components/PlugAndPlaySection";
 import styles from "./insights-page.module.css";
+
+/** CMS updates must show immediately; avoid baking this page at build time. */
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata(): Promise<Metadata> {
   const s = await getSiteSettings();
@@ -44,55 +46,33 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-const getPosts = unstable_cache(
-  async () =>
-    (await listPublishedForSite()).map((p) => ({
-      slug: p.slug,
-      title: p.title,
-      excerpt: p.excerpt,
-      categoryName: p.categoryName,
-      categorySlug: p.categorySlug,
-      publishedAt: p.publishedAt?.toISOString() ?? null,
-      readTimeMinutes: p.readTimeMinutes,
-      coverType: p.coverType,
-      coverTheme: p.coverTheme,
-      featuredImageUrl: p.featuredImageUrl,
-      searchText: p.searchText,
-    })),
-  ["insights-posts"],
-  { tags: ["posts"] },
-);
-
-const getPlugAndPlay = unstable_cache(
-  async () => listPublishedPlugAndPlay(),
-  ["insights-plug-and-play"],
-  { tags: ["plug-and-play"] },
-);
-
 export default async function InsightsPage() {
-  let posts: Awaited<ReturnType<typeof getPosts>> = [];
-  let plugAndPlay: Awaited<ReturnType<typeof getPlugAndPlay>> = [];
-  let categories: Awaited<ReturnType<typeof listCategories>> = [];
-  let featured: Awaited<ReturnType<typeof getFeaturedPublished>> | null = null;
-  let heroTitle = "Money Wisdom Journal";
-  let heroLead =
-    "Practical guidance for owners, finance teams, and advisers—clear takes on tax, compliance, and growth.";
-  let heroImageUrl: string | null = null;
-  try {
-    await publishDueScheduledPosts();
-    const settings = await getSiteSettings();
-    heroTitle = settings.insightsHeroTitle;
-    heroLead = settings.insightsHeroLead;
-    heroImageUrl = settings.insightsHeroImageUrl;
-    [posts, plugAndPlay, categories, featured] = await Promise.all([
-      getPosts(),
-      getPlugAndPlay(),
-      listCategories({ publishedOnly: true }),
-      getFeaturedPublished(),
-    ]);
-  } catch {
-    /* no database at build */
-  }
+  await publishDueScheduledPosts();
+  const settings = await getSiteSettings();
+  const heroTitle = settings.insightsHeroTitle;
+  const heroLead = settings.insightsHeroLead;
+  const heroImageUrl = settings.insightsHeroImageUrl;
+
+  const [published, plugAndPlay, categories, featured] = await Promise.all([
+    listPublishedForSite(),
+    listPublishedPlugAndPlay(),
+    listCategories({ publishedOnly: true }),
+    getFeaturedPublished(),
+  ]);
+
+  const posts = published.map((p) => ({
+    slug: p.slug,
+    title: p.title,
+    excerpt: p.excerpt,
+    categoryName: p.categoryName,
+    categorySlug: p.categorySlug,
+    publishedAt: p.publishedAt?.toISOString() ?? null,
+    readTimeMinutes: p.readTimeMinutes,
+    coverType: p.coverType,
+    coverTheme: p.coverTheme,
+    featuredImageUrl: p.featuredImageUrl,
+    searchText: p.searchText,
+  }));
 
   const items: PostListItem[] = posts;
 
