@@ -14,7 +14,10 @@ export function isKnownAppPath(pathname: string): boolean {
   if (pathname.startsWith("/og/")) return true;
   if (pathname.startsWith("/pwa/")) return true;
   if (pathname.startsWith("/_next/")) return true;
-  if (pathname === "/favicon.ico" || pathname === "/favicon.png") return true;
+  if (pathname === "/favicon.ico" || pathname === "/favicon.png" || pathname === "/favicon.jpg")
+    return true;
+  if (pathname === "/icon" || pathname.startsWith("/icon?")) return true;
+  if (pathname === "/apple-icon" || pathname.startsWith("/apple-icon?")) return true;
   return false;
 }
 

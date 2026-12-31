@@ -18,6 +18,10 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   title: DEFAULT_OG_SITE_TITLE,
   description: DEFAULT_SEO_DESCRIPTION,
+  icons: {
+    icon: [{ url: "/favicon.jpg", type: "image/jpeg" }],
+    apple: [{ url: "/pwa/app-icon.jpg", type: "image/jpeg" }],
+  },
 };
 
 export default function RootLayout({

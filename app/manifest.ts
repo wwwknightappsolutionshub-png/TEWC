@@ -1,6 +1,21 @@
 import type { MetadataRoute } from "next";
 import { getSiteSettings } from "@/lib/settings";
 
+const PWA_ICONS: MetadataRoute.Manifest["icons"] = [
+  {
+    src: "/pwa/app-icon.jpg",
+    sizes: "512x512",
+    type: "image/jpeg",
+    purpose: "any",
+  },
+  {
+    src: "/pwa/app-icon.jpg",
+    sizes: "512x512",
+    type: "image/jpeg",
+    purpose: "maskable",
+  },
+];
+
 export default async function manifest(): Promise<MetadataRoute.Manifest> {
   const s = await getSiteSettings();
   const startUrl = "/insights";
@@ -8,9 +23,10 @@ export default async function manifest(): Promise<MetadataRoute.Manifest> {
   if (!s.pwaEnabled) {
     return {
       name: s.siteName,
-      short_name: s.siteName.slice(0, 32),
+      short_name: (s.pwaShortName ?? s.siteName).slice(0, 32),
       start_url: startUrl,
       display: "browser",
+      icons: PWA_ICONS,
     };
   }
 
@@ -25,22 +41,9 @@ export default async function manifest(): Promise<MetadataRoute.Manifest> {
     start_url: startUrl,
     scope: "/",
     display: "standalone",
-    background_color: "#f5f6f4",
+    background_color: "#064722",
     theme_color: "#064722",
     orientation: "portrait-primary",
-    icons: [
-      {
-        src: "/pwa/icon.svg",
-        sizes: "any",
-        type: "image/svg+xml",
-        purpose: "any",
-      },
-      {
-        src: "/pwa/icon.svg",
-        sizes: "any",
-        type: "image/svg+xml",
-        purpose: "maskable",
-      },
-    ],
+    icons: PWA_ICONS,
   };
 }
