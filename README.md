@@ -9,6 +9,8 @@ Delivery checklist: [docs/CHECKLIST.md](docs/CHECKLIST.md)
 3. **`npm run dev:local`** — DB + migrate + seed + dev server (no Docker).
 4. Open **`http://localhost:3000`** (or the port shown in the terminal) — `/insights` and `/permission/login` (`admin@tewc.local` / `changeme`).
 
+**Change CMS admin password via `.env`:** set `ADMIN_LOGIN_EMAIL` and `ADMIN_LOGIN_PASSWORD`, then restart the app (or run `npm run sync:admin`). Password is written to the database and existing sessions for that user are revoked.
+
 If the UI looks unstyled (black background, blue links) or layout breaks, run **`npm run dev:reset`** (clears `.next` and restarts). Then run **`npm run check:dev-css`** to confirm CSS chunks load. Do not run `next build` while `next dev` is active.
 
 **Postgres `too many clients already`:** stop every `next dev` / `dev:local` window, wait a few seconds, then start **only one** `npm run dev:local`. Avoid running `npm run dev` alongside `dev:local`. Optional: set `PG_POOL_MAX=2` in `.env` (the app defaults to a small dev pool).

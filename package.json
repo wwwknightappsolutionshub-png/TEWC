@@ -10,6 +10,7 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "db:seed": "npx tsx scripts/seed.ts",
+    "sync:admin": "tsx scripts/sync-admin-from-env.ts",
     "check:env": "tsx scripts/check-env.ts",
     "test": "vitest run",
     "test:cms": "vitest run tests/cms",
