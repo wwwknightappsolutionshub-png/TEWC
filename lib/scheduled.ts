@@ -3,6 +3,7 @@ import { db } from "@/lib/db";
 import { posts } from "@/drizzle/schema";
 import { clearOtherFeatured } from "@/lib/posts";
 import { revalidateInsightsMany } from "@/lib/revalidate-insights";
+import { emailSubscribersAboutPublishedPost } from "@/lib/mailing-list/notify-published-post";
 
 export async function publishDueScheduledPosts(): Promise<number> {
   const now = new Date();
@@ -25,6 +26,9 @@ export async function publishDueScheduledPosts(): Promise<number> {
 
   if (due.length > 0) {
     revalidateInsightsMany(due.map((row) => row.slug));
+    for (const row of due) {
+      void emailSubscribersAboutPublishedPost(row.id);
+    }
   }
 
   return due.length;

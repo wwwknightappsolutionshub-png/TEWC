@@ -155,6 +155,13 @@
       "when": 1735693200000,
       "tag": "0021_og_branding",
       "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1735776000000,
+      "tag": "0022_mailing_list_pwa_install",
+      "breakpoints": true
     }
   ]
 }

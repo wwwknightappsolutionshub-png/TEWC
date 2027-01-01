@@ -13,6 +13,8 @@ import { insertPostRevision } from "@/lib/revisions";
 import { revalidatePath } from "next/cache";
 import { persistSortOrder } from "@/lib/sort-order";
 import { revalidateInsights } from "@/lib/revalidate-insights";
+import { ensureFeaturedMediaDimensions } from "@/lib/featured-image-crop";
+import { emailSubscribersAboutPublishedPost } from "@/lib/mailing-list/notify-published-post";
 
 const reorderSchema = z.array(z.string().uuid()).min(1).max(500);
 
@@ -148,9 +150,19 @@ export async function savePostAction(formData: FormData) {
       },
       user.id,
     );
-    if (prev.status === "published" || prev.isFeatured) {
+    const nowScheduled = scheduleFields.status === "scheduled";
+    if (
+      prev.status === "published" ||
+      prev.status === "scheduled" ||
+      prev.isFeatured ||
+      nowScheduled
+    ) {
       revalidateInsights(prev.slug);
       if (prev.slug !== parsed.data.slug) revalidateInsights(parsed.data.slug);
+    }
+    revalidatePath("/permission/posts");
+    if (parsed.data.isFeatured && featuredMediaId) {
+      await ensureFeaturedMediaDimensions(featuredMediaId);
     }
     return { id: parsed.data.id };
   }
@@ -189,6 +201,10 @@ export async function savePostAction(formData: FormData) {
     .returning({ id: posts.id });
   const id = inserted[0]!.id;
   if (parsed.data.isFeatured) await clearOtherFeatured(id);
+  if (parsed.data.isFeatured && featuredMediaId) {
+    await ensureFeaturedMediaDimensions(featuredMediaId);
+  }
+  revalidatePath("/permission/posts");
   return { id };
 }
 
@@ -244,6 +260,7 @@ export async function publishPostAction(
   const existing = await db.select().from(posts).where(eq(posts.id, id)).limit(1);
   const row = existing[0];
   if (!row?.bodyHtml?.trim()) return { error: "Add content before publishing" };
+  const firstPublish = row.status !== "published";
   if (row.isFeatured) await clearOtherFeatured(id);
   await db
     .update(posts)
@@ -256,6 +273,9 @@ export async function publishPostAction(
     .where(eq(posts.id, id));
   revalidateInsights(row.slug);
   revalidatePath("/permission/posts");
+  if (firstPublish) {
+    void emailSubscribersAboutPublishedPost(id);
+  }
   return { ok: true };
 }
 

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { publishDueScheduledPosts } from "@/lib/scheduled";
 import { getClientIpFromRequest, hashIp } from "@/lib/client-ip";
+import { bearerTokenMatches } from "@/lib/security/bearer-auth";
 import { isAuthLocked, recordAuthFailure } from "@/lib/security/lockout-db";
 
 export async function POST(request: Request) {
@@ -13,7 +14,7 @@ export async function POST(request: Request) {
   if (!secret) {
     return NextResponse.json({ error: "Not configured" }, { status: 503 });
   }
-  if (request.headers.get("authorization") !== `Bearer ${secret}`) {
+  if (!bearerTokenMatches(request.headers.get("authorization"), secret)) {
     await recordAuthFailure(ipKey, "cron_auth", 10, 12 * 60 * 60);
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }

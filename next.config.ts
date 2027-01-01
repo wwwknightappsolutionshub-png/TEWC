@@ -4,7 +4,7 @@ const nextConfig: NextConfig = {
   output: "standalone",
   poweredByHeader: false,
   productionBrowserSourceMaps: false,
-  serverExternalPackages: ["pdf-parse", "mammoth", "postgres", "web-push"],
+  serverExternalPackages: ["pdf-parse", "mammoth", "postgres", "web-push", "sharp", "nodemailer"],
   async headers() {
     return [
       {

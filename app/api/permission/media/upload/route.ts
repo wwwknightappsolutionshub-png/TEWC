@@ -14,9 +14,10 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "No file" }, { status: 400 });
   }
   const alt = String(form.get("alt") ?? "").slice(0, 500) || file.name;
+  const cropFeatured = form.get("cropFeatured") === "1" || form.get("featured") === "1";
 
   try {
-    const item = await storeImageUpload(file, alt, user.id);
+    const item = await storeImageUpload(file, alt, user.id, { cropFeatured });
     return NextResponse.json({ item });
   } catch (e) {
     const message = e instanceof Error ? e.message : "Upload failed";

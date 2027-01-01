@@ -1,7 +1,12 @@
 import { revalidatePath, revalidateTag } from "next/cache";
 import { NextResponse } from "next/server";
 import { getClientIpFromRequest, hashIp } from "@/lib/client-ip";
+import { bearerTokenMatches } from "@/lib/security/bearer-auth";
 import { isAuthLocked, recordAuthFailure } from "@/lib/security/lockout-db";
+import {
+  filterRevalidatePaths,
+  filterRevalidateTags,
+} from "@/lib/security/revalidate-targets";
 
 export async function POST(request: Request) {
   const ipKey = hashIp(getClientIpFromRequest(request));
@@ -13,13 +18,12 @@ export async function POST(request: Request) {
   if (!secret) {
     return NextResponse.json({ error: "Not configured" }, { status: 503 });
   }
-  const auth = request.headers.get("authorization");
-  if (auth !== `Bearer ${secret}`) {
+  if (!bearerTokenMatches(request.headers.get("authorization"), secret)) {
     await recordAuthFailure(ipKey, "revalidate_auth", 10, 12 * 60 * 60);
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
-  const body = (await request.json()) as { paths?: string[]; tags?: string[] };
-  for (const tag of body.tags ?? []) revalidateTag(tag);
-  for (const path of body.paths ?? []) revalidatePath(path);
+  const body = (await request.json().catch(() => ({}))) as { paths?: string[]; tags?: string[] };
+  for (const tag of filterRevalidateTags(body.tags)) revalidateTag(tag);
+  for (const path of filterRevalidatePaths(body.paths)) revalidatePath(path);
   return NextResponse.json({ ok: true });
 }

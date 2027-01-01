@@ -1,5 +1,6 @@
 import { cookies } from "next/headers";
 import { createHash, randomBytes } from "crypto";
+import { getSigningPepper } from "@/lib/security/signing-pepper";
 import { and, eq, gt, lt } from "drizzle-orm";
 import bcrypt from "bcryptjs";
 import { db } from "@/lib/db";
@@ -16,8 +17,7 @@ export type SessionUser = {
 };
 
 function hashToken(token: string): string {
-  const pepper = process.env.SESSION_SECRET ?? "";
-  return createHash("sha256").update(`${token}:${pepper}`).digest("hex");
+  return createHash("sha256").update(`${token}:${getSigningPepper()}`).digest("hex");
 }
 
 export async function revokeAllSessionsForUser(userId: string): Promise<void> {

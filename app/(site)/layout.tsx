@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { ActionFeedbackProvider } from "@/components/ActionFeedback";
 import { AnalyticsScripts } from "@/components/AnalyticsScripts";
+import { PwaInstallClient } from "@/components/PwaInstallClient";
 import { PwaPushClient } from "@/components/PwaPushClient";
+import { SitePublicHeader } from "@/components/SitePublicHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { resolvePublicSiteOrigin } from "@/lib/public-site-url";
 import {
@@ -11,8 +12,6 @@ import {
   resolveOgImageUrl,
 } from "@/lib/seo-defaults";
 import { getSiteSettings } from "@/lib/settings";
-import styles from "./site-chrome.module.css";
-
 /** Public site HTML always reflects live CMS data. */
 export const dynamic = "force-dynamic";
 
@@ -70,6 +69,9 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
   let pwa = {
     pushBanner: false,
     promptMessage: "Get notified when we publish new insights.",
+    installEnabled: true,
+    installMessage:
+      "Install Money Wisdom Journal for quick offline access and a home-screen shortcut to new insights.",
   };
   let tracking = {
     googleAnalyticsId: null as string | null,
@@ -88,6 +90,10 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
     pwa = {
       pushBanner: Boolean(s.pwaEnabled && s.pushNotificationsEnabled),
       promptMessage: s.pushPromptMessage ?? "Get notified when we publish new insights.",
+      installEnabled: s.pwaInstallPromptEnabled !== false,
+      installMessage:
+        s.pwaInstallPromptMessage ??
+        "Install Money Wisdom Journal for quick offline access and a home-screen shortcut to new insights.",
     };
     tracking = {
       googleAnalyticsId: s.googleAnalyticsId,
@@ -111,15 +117,9 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
         facebookPixelId={tracking.facebookPixelId}
         facebookPixelEnabled={tracking.facebookPixelEnabled}
       />
-      <header className={styles.header}>
-        <div className={styles.headerInner}>
-          <span className={styles.brandAccent} aria-hidden />
-          <Link className={styles.brandLink} href="/insights">
-            {settings.siteName}
-          </Link>
-        </div>
-      </header>
+      <SitePublicHeader siteName={settings.siteName} />
       <main>{children}</main>
+      <PwaInstallClient enabled={pwa.installEnabled} message={pwa.installMessage} />
       <PwaPushClient enabled={pwa.pushBanner} promptMessage={pwa.promptMessage} />
       <SiteFooter
         footerCopyright={settings.footerCopyright ?? settingsFallback.footerCopyright}

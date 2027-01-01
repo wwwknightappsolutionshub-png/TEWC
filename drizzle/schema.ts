@@ -159,7 +159,28 @@ export const siteSettings = pgTable("site_settings", {
   pwaDescription: text("pwa_description"),
   pushNotificationsEnabled: boolean("push_notifications_enabled").notNull().default(false),
   pushPromptMessage: text("push_prompt_message"),
+  pwaInstallPromptEnabled: boolean("pwa_install_prompt_enabled").notNull().default(true),
+  pwaInstallPromptMessage: text("pwa_install_prompt_message"),
 });
+
+export const mailingListSubscribers = pgTable(
+  "mailing_list_subscribers",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    email: varchar("email", { length: 255 }).notNull(),
+    name: varchar("name", { length: 200 }).notNull(),
+    consentText: text("consent_text").notNull(),
+    consentAt: timestamp("consent_at", { withTimezone: true }).notNull(),
+    signupIp: varchar("signup_ip", { length: 64 }),
+    subscribedAt: timestamp("subscribed_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    confirmedAt: timestamp("confirmed_at", { withTimezone: true }),
+    unsubscribedAt: timestamp("unsubscribed_at", { withTimezone: true }),
+    unsubscribeTokenHash: text("unsubscribe_token_hash").notNull(),
+  },
+  (t) => [uniqueIndex("mailing_list_subscribers_email_unique").on(t.email)],
+);
 
 export const pushSubscriptions = pgTable(
   "push_subscriptions",

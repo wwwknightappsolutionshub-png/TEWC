@@ -4,6 +4,7 @@ import { getSessionUser } from "@/lib/auth";
 import { broadcastPushNotification } from "@/lib/push/send";
 import { getVapidConfig } from "@/lib/push/vapid";
 import { withDb } from "@/lib/api-error";
+import { normalizePushDeepLink } from "@/lib/security/safe-push-url";
 
 const bodySchema = z.object({
   title: z.string().min(1).max(120),
@@ -27,24 +28,15 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Invalid body" }, { status: 400 });
     }
 
-    let url = parsed.data.url?.trim() || "/insights";
-    if (url.startsWith("/")) {
-      /* relative OK */
-    } else {
-      try {
-        const u = new URL(url);
-        if (u.protocol !== "http:" && u.protocol !== "https:") {
-          return NextResponse.json({ error: "Invalid url" }, { status: 400 });
-        }
-      } catch {
-        return NextResponse.json({ error: "Invalid url" }, { status: 400 });
-      }
+    const urlResult = await normalizePushDeepLink(parsed.data.url ?? "/insights");
+    if (typeof urlResult !== "string") {
+      return NextResponse.json({ error: urlResult.error }, { status: 400 });
     }
 
     const result = await broadcastPushNotification({
       title: parsed.data.title,
       body: parsed.data.body,
-      url,
+      url: urlResult,
     });
     return NextResponse.json(result);
   });

@@ -8,6 +8,7 @@ const nav = [
   { href: "/permission/categories", label: "Categories", prefix: "/permission/categories" },
   { href: "/permission/plug-and-play", label: "Plug & Play", prefix: "/permission/plug-and-play" },
   { href: "/permission/comments", label: "Comments", prefix: "/permission/comments" },
+  { href: "/permission/mailing-list", label: "Mailing list", prefix: "/permission/mailing-list" },
   { href: "/permission/media", label: "Media", prefix: "/permission/media" },
   { href: "/permission/settings", label: "Site", prefix: "/permission/settings" },
   { href: "/permission/seo", label: "SEO & tracking", prefix: "/permission/seo" },
@@ -29,6 +30,7 @@ export function CmsNav({ showAdminLinks }: { showAdminLinks: boolean }) {
           (item.href === "/permission/settings" ||
             item.href === "/permission/seo" ||
             item.href === "/permission/push" ||
+            item.href === "/permission/mailing-list" ||
             item.href === "/permission/users") &&
           !showAdminLinks
         ) {

@@ -47,6 +47,11 @@ const defaults = {
     "Accounting and tax insights you can read offline or install as an app." as string | null,
   pushNotificationsEnabled: false,
   pushPromptMessage: "Get notified when we publish new insights." as string | null,
+  pwaInstallPromptEnabled: true,
+  pwaInstallPromptMessage:
+    "Install Money Wisdom Journal for quick offline access and a home-screen shortcut to new insights." as
+      | string
+      | null,
 };
 
 export type SiteSettingsView = typeof defaults;
@@ -87,6 +92,8 @@ export async function getSiteSettings(): Promise<SiteSettingsView> {
         pwaDescription: siteSettings.pwaDescription,
         pushNotificationsEnabled: siteSettings.pushNotificationsEnabled,
         pushPromptMessage: siteSettings.pushPromptMessage,
+        pwaInstallPromptEnabled: siteSettings.pwaInstallPromptEnabled,
+        pwaInstallPromptMessage: siteSettings.pwaInstallPromptMessage,
       })
       .from(siteSettings)
       .leftJoin(heroMedia, eq(siteSettings.insightsHeroMediaId, heroMedia.id))
@@ -121,6 +128,9 @@ export async function getSiteSettings(): Promise<SiteSettingsView> {
       pwaDescription: row.pwaDescription ?? defaults.pwaDescription,
       pushNotificationsEnabled: Boolean(row.pwaEnabled && row.pushNotificationsEnabled),
       pushPromptMessage: row.pushPromptMessage ?? defaults.pushPromptMessage,
+      pwaInstallPromptEnabled: row.pwaInstallPromptEnabled ?? defaults.pwaInstallPromptEnabled,
+      pwaInstallPromptMessage:
+        row.pwaInstallPromptMessage ?? defaults.pwaInstallPromptMessage,
     };
   } catch {
     return { ...defaults };

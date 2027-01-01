@@ -59,7 +59,8 @@ export async function unpublishCategoryAction(
 ): Promise<ActionResult | void> {
   const user = await getSessionUser();
   if (!user || user.role !== "admin") return actionDenied("Admin only.");
-  await setCategoryPublished(id, false);
+  const result = await setCategoryPublished(id, false);
+  if (!result.ok) return { error: "Category not found." };
   return actionOk();
 }
 
@@ -69,7 +70,8 @@ export async function publishCategoryAction(
 ): Promise<ActionResult | void> {
   const user = await getSessionUser();
   if (!user || user.role !== "admin") return actionDenied("Admin only.");
-  await setCategoryPublished(id, true);
+  const result = await setCategoryPublished(id, true);
+  if (!result.ok) return { error: "Category not found." };
   return actionOk();
 }
 
@@ -79,6 +81,14 @@ export async function deleteCategoryAction(
 ): Promise<ActionResult | void> {
   const user = await getSessionUser();
   if (!user || user.role !== "admin") return actionDenied("Admin only.");
-  await deleteCategoryById(id);
+  const result = await deleteCategoryById(id);
+  if (!result.ok) {
+    if (result.error === "has_posts") {
+      return {
+        error: "Remove or reassign all posts in this category before deleting.",
+      };
+    }
+    return { error: "Category not found." };
+  }
   return actionOk();
 }

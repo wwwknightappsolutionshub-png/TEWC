@@ -33,8 +33,15 @@ location / {
     proxy_set_header X-Forwarded-Proto $scheme;
     proxy_set_header Upgrade $http_upgrade;
     proxy_set_header Connection "upgrade";
+
+    # aaPanel may enable proxy_cache globally (cache_one) — disable for HTML/API
+    proxy_cache off;
+    proxy_no_cache 1;
+    proxy_cache_bypass 1;
 }
 ```
+
+If HTTPS still shows `x-nextjs-prerender: 1` while direct Node does not, check `X-Cache` on the response (`HIT` = nginx served a cached upstream body).
 
 3. Reload:
 
@@ -59,3 +66,38 @@ Or run `bash scripts/deploy-vps.sh` from the repo root after `chmod +x`.
 ## Document root
 
 aaPanel may set `root /www/wwwroot/<domain>;`. Do **not** serve an old static export from that folder for `/` when the app is Node-only—traffic should go through `proxy_pass` above.
+
+## PHP include breaks live CMS (common)
+
+If `curl http://127.0.0.1:3010/insights` is fresh but `curl https://your-domain/insights` shows `x-nextjs-prerender: 1`, comment out PHP on the Node-only vhost:
+
+In `/www/server/panel/vhost/nginx/<domain>.conf`:
+
+```nginx
+# include enable-php-00.conf;  # Node-only — do not use PHP/static location /
+```
+
+Then `nginx -t && nginx -s reload`. aaPanel may re-add this line if you save the site in the UI—disable PHP for the site or re-comment after panel edits.
+
+## Client IP for rate limits (subscribe, login)
+
+The app rate-limits by client IP. In production you must **not** trust a client-supplied `X-Forwarded-For` unless nginx overwrites it.
+
+1. In the reverse-proxy block, keep:
+
+   ```nginx
+   proxy_set_header X-Real-IP $remote_addr;
+   proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+   ```
+
+   `$remote_addr` is the connecting IP nginx sees; it must not be copied from an untrusted incoming header on the public listener.
+
+2. In `.env` on the VPS, set:
+
+   ```bash
+   BEHIND_REVERSE_PROXY=true
+   ```
+
+   With this flag, TEWC uses **`X-Real-IP` only** for rate limiting (not the first `X-Forwarded-For` hop).
+
+3. After deploy, from an external IP, trigger a subscribe rate limit or check audit logs; the masked IP should match your real client, not `127.0.0.1` unless you tested from localhost through the proxy.

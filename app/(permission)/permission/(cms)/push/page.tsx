@@ -100,6 +100,34 @@ export default async function PushNotificationsPage() {
             />
           </div>
           <div className={`${ui.field} ${ui.fieldFull}`}>
+            <p className={ui.label} style={{ marginBottom: "0.5rem", fontSize: "1rem" }}>
+              App install prompt (mobile &amp; tablet)
+            </p>
+          </div>
+          <div className={ui.field}>
+            <label className={ui.checkboxRow}>
+              <input
+                type="checkbox"
+                name="pwaInstallPromptEnabled"
+                defaultChecked={s.pwaInstallPromptEnabled !== false}
+              />
+              Show install prompt (separate from push notifications)
+            </label>
+          </div>
+          <div className={`${ui.field} ${ui.fieldFull}`}>
+            <label className={ui.label} htmlFor="pwaInstallPromptMessage">
+              Install prompt message
+            </label>
+            <textarea
+              className={ui.textarea}
+              id="pwaInstallPromptMessage"
+              name="pwaInstallPromptMessage"
+              rows={3}
+              maxLength={400}
+              defaultValue={s.pwaInstallPromptMessage ?? ""}
+            />
+          </div>
+          <div className={`${ui.field} ${ui.fieldFull}`}>
             <label className={ui.label} htmlFor="pushPromptMessage">
               Opt-in banner message
             </label>

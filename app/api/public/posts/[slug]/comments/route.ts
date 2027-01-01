@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { posts } from "@/drizzle/schema";
 import {
@@ -39,7 +39,7 @@ export async function GET(_request: Request, ctx: RouteCtx) {
     const post = await db
       .select({ id: posts.id })
       .from(posts)
-      .where(eq(posts.slug, slug))
+      .where(and(eq(posts.slug, slug), eq(posts.status, "published")))
       .limit(1);
     if (!post[0]) {
       return NextResponse.json({ error: "Not found" }, { status: 404 });

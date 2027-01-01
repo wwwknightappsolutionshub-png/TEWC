@@ -23,8 +23,34 @@
 - Rotate **`SESSION_SECRET`** / DB password if ever exposed in chat or logs.
 - Route-probe blocks are **per process** (PM2); use one app instance or add Redis for shared blocks.
 
+## Pen-test pass (2026-01-01) — fixed in code
+
+| Risk | Severity | Fix |
+|------|----------|-----|
+| Mailing list single opt-in / list bombing | High | Double opt-in; generic subscribe response |
+| Republish spamming entire list | Medium | Notify only on first publish |
+| Spoofed `X-Forwarded-For` bypassing rate limits | Medium | `BEHIND_REVERSE_PROXY` + `X-Real-IP` (see `docs/VPS-NGINX.md`) |
+| Comments API on **draft** slugs | Medium | `GET …/comments` requires `status = published` |
+| Push notification **open redirect** (any https URL) | Medium | `normalizePushDeepLink` — same-site paths only |
+| `POST /api/revalidate` arbitrary path/tag purge if secret leaks | Medium | Allowlisted paths/tags + safe JSON parse |
+| Cron/revalidate Bearer compare not constant-time | Low | `bearerTokenMatches` |
+| Weak HMAC/session pepper (`SESSION_SECRET ?? ""`) | Medium | `getSigningPepper()` (fails in prod if weak) |
+| Stored XSS via `javascript:` links in post HTML | Medium | `sanitizePostHtml` schemes + anchor transform |
+| Invalid CMS session cookie reaching shell | Medium | CMS layout redirect; API session probe in middleware |
+| Sharp decompress DoS on featured crop | Low | `limitInputPixels` on crop pipeline |
+
+## Residual / accepted risks
+
+| Risk | Severity | Notes |
+|------|----------|--------|
+| GET one-click mailing **unsubscribe** | Low | Email UX; optional confirm POST later |
+| **10 min idle** logout is client-only | Medium | Shorten `SESSION_MAX_HOURS`; server sessions still up to 24h |
+| Route-probe blocks **per PM2 worker** | Low | Single instance or Redis later |
+| Compromised **editor** can publish + email confirmed list | Medium | Strong passwords, audit review; editors cannot push/settings/users |
+| `/api/health` exposes DB reachability | Low | No secrets; monitor externally if desired |
+
 ## APIs reviewed
 
-- `/api/permission/*` — session required in handlers (not only middleware).
-- `/api/public/*` — read-only + comment rate limits.
-- `/api/revalidate`, `/api/cron/*` — Bearer secrets (keep long random values).
+- `/api/permission/*` — session validated in middleware (API) + `getSessionUser()` in handlers.
+- `/api/public/*` — published content only where applicable; comment + mailing rate limits.
+- `/api/revalidate`, `/api/cron/*` — Bearer secrets (≥32 chars in prod); allowlisted revalidation.
