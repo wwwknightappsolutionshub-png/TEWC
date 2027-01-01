@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { revalidateTag } from "next/cache";
+import { revalidatePlugAndPlay } from "@/lib/revalidate-insights";
 import { z } from "zod";
 import { getSessionUser } from "@/lib/auth";
 import { persistSortOrder } from "@/lib/sort-order";
@@ -25,7 +25,7 @@ export async function POST(request: Request) {
     if (res.error) {
       return NextResponse.json({ error: res.error }, { status: 400 });
     }
-    revalidateTag("plug-and-play");
+    revalidatePlugAndPlay();
     return NextResponse.json({ ok: true });
   });
 }

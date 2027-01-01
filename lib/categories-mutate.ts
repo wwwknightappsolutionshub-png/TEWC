@@ -2,13 +2,13 @@ import { count, eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { db } from "@/lib/db";
 import { categories, posts } from "@/drizzle/schema";
+import { revalidateInsights } from "@/lib/revalidate-insights";
 
 export function revalidateCategoryPaths(slug?: string) {
+  revalidateInsights();
   revalidatePath("/permission/categories");
-  revalidatePath("/insights");
-  revalidatePath("/insights/category/[slug]", "page");
   if (slug) {
-    revalidatePath(`/insights/category/${slug}`);
+    revalidatePath(`/insights/category/${slug}`, "page");
   }
 }
 

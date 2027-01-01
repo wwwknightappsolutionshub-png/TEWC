@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
-import { getPublishedBySlug, listPublishedForSite, listRelatedPublished } from "@/lib/posts";
+import { getPublishedBySlug, listRelatedPublished } from "@/lib/posts";
 import { listApprovedCommentsForPost } from "@/lib/comments";
 import { getSessionUser } from "@/lib/auth";
 import { getRedirectTarget } from "@/lib/redirects";
@@ -15,16 +15,8 @@ import { resolvePublicSiteOrigin } from "@/lib/public-site-url";
 import { getSiteSettings } from "@/lib/settings";
 import { formatInsightDate } from "@/lib/format-insight-date";
 
-export const revalidate = 3600;
-
-export async function generateStaticParams() {
-  try {
-    const posts = await listPublishedForSite();
-    return posts.map((p) => ({ slug: p.slug }));
-  } catch {
-    return [];
-  }
-}
+/** CMS edits must reflect immediately; do not prerender articles at build time. */
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({
   params,

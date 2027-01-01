@@ -41,6 +41,8 @@ npm run start
 
 The app uses Next.js **standalone** output (`output: "standalone"`). Persist `public/uploads` on disk or plan object storage later.
 
+**VPS (aaPanel):** run `bash scripts/deploy-vps.sh` and point nginx `proxy_pass` at your `PORT` (see [VPS-NGINX.md](./VPS-NGINX.md)). Public pages are **dynamic**; if HTTPS shows `x-nextjs-prerender: 1` while `curl http://127.0.0.1:$PORT/insights` does not, nginx is on the wrong backend.
+
 ## 4. Scheduled publishing
 
 Hit the cron route on an interval (every 5–15 minutes):
@@ -83,7 +85,7 @@ Returns `200` with `{ ok: true, db: true }` when Postgres is reachable. Use for 
 | `GET /api/public/posts/[slug]` | Single published post |
 | `GET /api/public/categories` | Categories |
 
-Responses include `Cache-Control: public, s-maxage=60, stale-while-revalidate=300`.
+Responses include `Cache-Control: private, no-cache, must-revalidate` so JSON matches CMS changes immediately.
 
 ## 8. API smoke tests
 

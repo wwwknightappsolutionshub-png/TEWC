@@ -39,7 +39,7 @@ describe("Public API routes (database)", () => {
     const res = await categoriesGet();
     const { status, body } = await readJson(res);
     expect(status).toBe(200);
-    expect(res.headers.get("cache-control")).toContain("public");
+    expect(res.headers.get("cache-control")).toMatch(/no-cache|must-revalidate/i);
     expect(body).toMatchObject({ items: expect.any(Array) });
   });
 

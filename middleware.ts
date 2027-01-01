@@ -47,6 +47,15 @@ export function middleware(request: NextRequest) {
 
   const response = NextResponse.next();
   response.headers.delete("X-Powered-By");
+
+  if (
+    pathname === "/" ||
+    pathname === "/privacy" ||
+    pathname.startsWith("/insights")
+  ) {
+    response.headers.set("Cache-Control", "private, no-cache, must-revalidate");
+  }
+
   return response;
 }
 

@@ -19,6 +19,13 @@ export function revalidateInsights(slug?: string | null) {
 export function revalidateInsightsMany(slugs: string[]) {
   revalidateInsights();
   for (const slug of slugs) {
-    if (slug) revalidatePath(`/insights/${slug}`);
+    if (slug) revalidatePath(`/insights/${slug}`, "page");
   }
+}
+
+export function revalidatePlugAndPlay() {
+  unstable_expireTag("plug-and-play");
+  revalidateTag("plug-and-play");
+  revalidatePath("/insights", "page");
+  revalidatePath("/permission/plug-and-play");
 }

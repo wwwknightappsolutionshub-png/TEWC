@@ -6,7 +6,7 @@ import { plugPlayItems } from "@/drizzle/schema";
 import { getSessionUser } from "@/lib/auth";
 import { getPlugAndPlayById } from "@/lib/plug-and-play";
 import { withDb } from "@/lib/api-error";
-import { revalidatePath, revalidateTag } from "next/cache";
+import { revalidatePlugAndPlay } from "@/lib/revalidate-insights";
 
 const patchSchema = z.object({
   title: z.string().trim().min(1).max(500).optional(),
@@ -21,12 +21,6 @@ const patchSchema = z.object({
 });
 
 type RouteCtx = { params: Promise<{ id: string }> };
-
-function revalidate() {
-  revalidatePath("/insights");
-  revalidatePath("/permission/plug-and-play");
-  revalidateTag("plug-and-play");
-}
 
 export async function GET(_request: Request, ctx: RouteCtx) {
   return withDb(async () => {
@@ -64,7 +58,7 @@ export async function PATCH(request: Request, ctx: RouteCtx) {
       updatedAt: new Date(),
     })
     .where(eq(plugPlayItems.id, id));
-    revalidate();
+    revalidatePlugAndPlay();
     const item = await getPlugAndPlayById(id);
     return NextResponse.json({ item });
   });
@@ -78,7 +72,7 @@ export async function DELETE(_request: Request, ctx: RouteCtx) {
     }
     const { id } = await ctx.params;
     await db.delete(plugPlayItems).where(eq(plugPlayItems.id, id));
-    revalidate();
+    revalidatePlugAndPlay();
     return NextResponse.json({ ok: true });
   });
 }

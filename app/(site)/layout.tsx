@@ -13,6 +13,9 @@ import {
 import { getSiteSettings } from "@/lib/settings";
 import styles from "./site-chrome.module.css";
 
+/** Public site HTML always reflects live CMS data. */
+export const dynamic = "force-dynamic";
+
 const settingsFallback = {
   siteName: DEFAULT_OG_SITE_TITLE,
   ctaLabel: "Become a member",

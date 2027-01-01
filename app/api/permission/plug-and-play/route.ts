@@ -5,7 +5,7 @@ import { plugPlayItems } from "@/drizzle/schema";
 import { getSessionUser } from "@/lib/auth";
 import { listPlugAndPlayForAdmin } from "@/lib/plug-and-play";
 import { withDb } from "@/lib/api-error";
-import { revalidatePath, revalidateTag } from "next/cache";
+import { revalidatePlugAndPlay } from "@/lib/revalidate-insights";
 
 const createSchema = z.object({
   title: z.string().trim().min(1).max(500),
@@ -50,8 +50,7 @@ export async function POST(request: Request) {
         updatedAt: now,
       })
       .returning();
-    revalidatePath("/insights");
-    revalidateTag("plug-and-play");
+    revalidatePlugAndPlay();
     return NextResponse.json({ item: row }, { status: 201 });
   });
 }
