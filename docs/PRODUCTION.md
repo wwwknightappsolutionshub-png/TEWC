@@ -54,7 +54,39 @@ Authorization: Bearer <CRON_SECRET>
 
 Scheduled posts also promote when `/insights` is loaded, but cron is required for quiet sites.
 
-## 5. Cache revalidation (optional hook)
+**aaPanel / crontab example** (every 10 minutes; replace secrets and domain):
+
+```bash
+*/10 * * * * curl -fsS -X POST https://moneywisdomjournal.com/api/cron/publish-scheduled -H "Authorization: Bearer YOUR_CRON_SECRET" -o /dev/null
+```
+
+Ensure `CRON_SECRET` in `.env` matches `YOUR_CRON_SECRET` (≥ 32 random characters). Test once:
+
+```bash
+curl -sS -X POST https://moneywisdomjournal.com/api/cron/publish-scheduled \
+  -H "Authorization: Bearer YOUR_CRON_SECRET"
+# {"published":0} or {"published":1}
+```
+
+**Timezone:** the CMS `datetime-local` schedule is interpreted in the **server’s local timezone** (often UTC on VPS). If your editorial timezone differs, either set the server TZ or schedule with that offset in mind.
+
+## 5. Email (SMTP)
+
+Set on the VPS `.env` (and symlink into `.next/standalone/.env` after deploy):
+
+| Variable | Purpose |
+|----------|---------|
+| `EMAIL_FROM` | From address (must match an existing mailbox) |
+| `SMTP_HOST` | e.g. `mail.moneywisdomjournal.com` |
+| `SMTP_PORT` | `587` (STARTTLS) or `465` (SSL) |
+| `SMTP_SECURE` | `false` for 587, `true` for 465 |
+| `SMTP_USER` | Full mailbox address |
+| `SMTP_PASSWORD` | Mailbox password |
+| `MODERATOR_EMAIL` | New mailing-list signups + comment alerts |
+
+Then `pm2 restart tewc --update-env`. Check logs: `pm2 logs tewc --lines 30 | grep email`.
+
+## 6. Cache revalidation (optional hook)
 
 After external deploys or manual DB fixes:
 
@@ -68,7 +100,7 @@ Content-Type: application/json
 
 Publish/unpublish from Permission already revalidates tags and paths.
 
-## 6. Health check
+## 7. Health check
 
 ```http
 GET /api/health
@@ -76,7 +108,7 @@ GET /api/health
 
 Returns `200` with `{ ok: true, db: true }` when Postgres is reachable. Use for load balancers.
 
-## 7. Public read API
+## 8. Public read API
 
 | Route | Purpose |
 |-------|---------|
