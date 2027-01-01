@@ -1,7 +1,8 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useCallback, useState, useTransition } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
+import { ScheduleCountdown } from "@/components/cms/ScheduleCountdown";
 import { LexicalPostEditor } from "@/components/LexicalPostEditor";
 import { CmsImagePickerField } from "@/components/cms/CmsImagePickerField";
 import { PodcastAudioUploadField } from "@/components/cms/PodcastAudioUploadField";
@@ -87,8 +88,59 @@ export function PostEditorForm({
       .replace(/[^a-z0-9]+/g, "-")
       .replace(/^-|-$/g, "");
 
+  const formRef = useRef<HTMLFormElement>(null);
+
+  const initialSchedule = post?.scheduledAt
+    ? new Date(post.scheduledAt).toISOString().slice(0, 16)
+    : "";
+  const [scheduleInput, setScheduleInput] = useState(initialSchedule);
+
+  useEffect(() => {
+    if (post?.scheduledAt) {
+      setScheduleInput(new Date(post.scheduledAt).toISOString().slice(0, 16));
+    }
+  }, [post?.scheduledAt, post?.status]);
+
+  const futureScheduleMs = useMemo(() => {
+    if (!scheduleInput.trim()) return null;
+    const t = new Date(scheduleInput).getTime();
+    if (Number.isNaN(t) || t <= Date.now()) return null;
+    return t;
+  }, [scheduleInput]);
+
+  async function saveThenPublish(immediate: boolean) {
+    const form = formRef.current;
+    if (!form || !post) return;
+    const fd = new FormData(form);
+    fd.set("bodyJson", bodyJson);
+    fd.set("scheduledAt", scheduleInput);
+    const saveRes = await savePostAction(fd);
+    if ("error" in saveRes && saveRes.error) {
+      setError(saveRes.error);
+      notifyError(saveRes.error);
+      return;
+    }
+    const pubRes = await publishPostAction(post.id, {
+      immediate,
+      scheduledAt: scheduleInput || null,
+    });
+    if ("error" in pubRes && pubRes.error) {
+      setError(pubRes.error);
+      notifyError(pubRes.error);
+      return;
+    }
+    setError(null);
+    if ("mode" in pubRes && pubRes.mode === "scheduled") {
+      notifySuccess("Post scheduled. It will go live at the set time.");
+    } else {
+      notifySuccess("Post published.");
+    }
+    router.refresh();
+  }
+
   return (
     <form
+      ref={formRef}
       className={`${ui.card} ${ui.formStack}`}
       style={{ padding: "1.25rem" }}
       action={(fd) => {
@@ -114,6 +166,18 @@ export function PostEditorForm({
         <p className={ui.statusPill}>
           Status: <strong>{post.status}</strong>
         </p>
+      )}
+      {post && post.status === "scheduled" && post.scheduledAt && (
+        <ScheduleCountdown
+          scheduledAt={new Date(post.scheduledAt).toISOString()}
+          liveAtLabel={new Date(post.scheduledAt).toLocaleString()}
+        />
+      )}
+      {post && futureScheduleMs && post.status !== "scheduled" && (
+        <ScheduleCountdown
+          scheduledAt={scheduleInput}
+          liveAtLabel={new Date(scheduleInput).toLocaleString()}
+        />
       )}
       {error && <p className={ui.alertError}>{error}</p>}
 
@@ -332,13 +396,12 @@ export function PostEditorForm({
           type="datetime-local"
           id="scheduledAt"
           name="scheduledAt"
-          defaultValue={
-            post?.scheduledAt ? new Date(post.scheduledAt).toISOString().slice(0, 16) : ""
-          }
+          value={scheduleInput}
+          onChange={(e) => setScheduleInput(e.target.value)}
         />
         <p className={ui.hint}>
-          Set a future date and save to mark as scheduled. Due posts publish on insights load or{" "}
-          <code>POST /api/cron/publish-scheduled</code>.
+          Set a future date, then click <strong>Publish</strong> to queue until that time (cron runs
+          every few minutes). Use <strong>Publish now</strong> to ignore the schedule.
         </p>
       </div>
 
@@ -358,22 +421,20 @@ export function PostEditorForm({
               className={ui.btnPrimary}
               type="button"
               disabled={pending}
-              onClick={() =>
-                startTransition(async () => {
-                  const res = await publishPostAction(post.id);
-                  if ("error" in res && res.error) {
-                    setError(res.error);
-                    notifyError(res.error);
-                    return;
-                  }
-                  setError(null);
-                  notifySuccess("Post published.");
-                  router.refresh();
-                })
-              }
+              onClick={() => startTransition(() => saveThenPublish(false))}
             >
-              Publish
+              {futureScheduleMs ? "Schedule publish" : "Publish"}
             </button>
+            {(futureScheduleMs || post.status === "scheduled") && (
+              <button
+                className={ui.btnSecondary}
+                type="button"
+                disabled={pending}
+                onClick={() => startTransition(() => saveThenPublish(true))}
+              >
+                Publish now
+              </button>
+            )}
             {post.status === "published" && (
               <button
                 className={ui.btnSecondary}

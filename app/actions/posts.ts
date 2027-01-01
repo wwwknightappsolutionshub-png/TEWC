@@ -251,15 +251,52 @@ export async function draftPostAction(
   return { ok: true };
 }
 
+export type PublishPostResult =
+  | { error: string }
+  | { ok: true; mode: "published" }
+  | { ok: true; mode: "scheduled"; scheduledAt: string };
+
+function parseScheduleInput(value: string | null | undefined): Date | null {
+  if (!value?.trim()) return null;
+  const d = new Date(value.trim());
+  return Number.isNaN(d.getTime()) ? null : d;
+}
+
+/** Publish now, or queue until `scheduledAt` when in the future (unless `immediate`). */
 export async function publishPostAction(
   id: string,
-): Promise<{ error?: string } | { ok: true }> {
+  options?: { immediate?: boolean; scheduledAt?: string | null },
+): Promise<PublishPostResult> {
   const user = await getSessionUser();
   if (!user) return { error: "Unauthorized" };
   const now = new Date();
   const existing = await db.select().from(posts).where(eq(posts.id, id)).limit(1);
   const row = existing[0];
   if (!row?.bodyHtml?.trim()) return { error: "Add content before publishing" };
+
+  const fromOptions = parseScheduleInput(options?.scheduledAt);
+  const scheduledAt =
+    fromOptions ?? (row.scheduledAt ? new Date(row.scheduledAt) : null);
+  const defer =
+    !options?.immediate &&
+    scheduledAt &&
+    scheduledAt.getTime() > now.getTime();
+
+  if (defer) {
+    await db
+      .update(posts)
+      .set({
+        status: "scheduled",
+        scheduledAt,
+        publishedAt: null,
+        updatedAt: now,
+      })
+      .where(eq(posts.id, id));
+    revalidateInsights(row.slug);
+    revalidatePath("/permission/posts");
+    return { ok: true, mode: "scheduled", scheduledAt: scheduledAt.toISOString() };
+  }
+
   const firstPublish = row.status !== "published";
   if (row.isFeatured) await clearOtherFeatured(id);
   await db
@@ -276,7 +313,7 @@ export async function publishPostAction(
   if (firstPublish) {
     void emailSubscribersAboutPublishedPost(id);
   }
-  return { ok: true };
+  return { ok: true, mode: "published" };
 }
 
 export async function reorderPostsAction(
