@@ -74,10 +74,7 @@ export async function POST(request: Request) {
     if (parsed.kind === "honeypot") {
       return jsonSuccess();
     }
-    if (parsed.kind === "too_fast" || parsed.kind === "stale_form") {
-      return NextResponse.json({ error: "Invalid input." }, { status: 400 });
-    }
-    if (parsed.kind === "invalid") {
+    if (parsed.kind !== "ok") {
       return NextResponse.json({ error: "Invalid input." }, { status: 400 });
     }
 
