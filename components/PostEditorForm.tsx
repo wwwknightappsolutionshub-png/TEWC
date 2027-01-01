@@ -72,6 +72,9 @@ export function PostEditorForm({
   const [error, setError] = useState<string | null>(null);
   const [slug, setSlug] = useState(post?.slug ?? "");
   const [podcastMediaId, setPodcastMediaId] = useState(post?.podcastMediaId ?? "");
+  const [coverType, setCoverType] = useState<"image" | "illustration">(
+    post?.coverType ?? "image",
+  );
 
   const onBodyChange = useCallback((json: string) => {
     setBodyJson(json);
@@ -195,7 +198,8 @@ export function PostEditorForm({
             className={ui.select}
             id="coverType"
             name="coverType"
-            defaultValue={post?.coverType ?? "image"}
+            value={coverType}
+            onChange={(e) => setCoverType(e.target.value as "image" | "illustration")}
           >
             <option value="image">Image</option>
             <option value="illustration">Illustration</option>
@@ -214,6 +218,21 @@ export function PostEditorForm({
           />
         </div>
       </div>
+
+      {coverType === "image" ? (
+        <CmsImagePickerField
+          className={ui.fieldFull}
+          label="Feature image"
+          name="featuredMediaId"
+          mediaItems={mediaItems}
+          defaultMediaId={post?.featuredMediaId ?? ""}
+          cropFeatured
+          largePreview
+          hint="Upload from your device or pick from the media library. Files are validated, cover-cropped to 900×750, stored in the media library, and linked to this post when you save."
+        />
+      ) : post?.featuredMediaId ? (
+        <input type="hidden" name="featuredMediaId" value={post.featuredMediaId} />
+      ) : null}
 
       <fieldset className={ui.fieldFull} style={{ border: "1px solid #e2e5de", borderRadius: 8, padding: "1rem", margin: 0 }}>
         <legend className={ui.label}>Podcast / audio</legend>
@@ -268,13 +287,6 @@ export function PostEditorForm({
       </fieldset>
 
       <div className={ui.formGrid}>
-        <CmsImagePickerField
-          label="Featured image"
-          name="featuredMediaId"
-          mediaItems={mediaItems}
-          defaultMediaId={post?.featuredMediaId ?? ""}
-          hint="Upload saves to Media library and selects it here."
-        />
         <CmsImagePickerField
           label="OG image"
           name="ogMediaId"

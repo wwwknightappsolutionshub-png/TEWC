@@ -12,9 +12,22 @@ type PickerProps = {
   mediaItems: CmsMediaOption[];
   defaultMediaId?: string;
   hint?: string;
+  /** Cover-crop to 900×750 and stored as sanitized JPEG (featured insights). */
+  cropFeatured?: boolean;
+  largePreview?: boolean;
+  className?: string;
 };
 
-export function CmsImagePickerField({ label, name, mediaItems, defaultMediaId, hint }: PickerProps) {
+export function CmsImagePickerField({
+  label,
+  name,
+  mediaItems,
+  defaultMediaId,
+  hint,
+  cropFeatured,
+  largePreview,
+  className,
+}: PickerProps) {
   const selectId = useId();
   const fileId = useId();
   const [items, setItems] = useState(mediaItems);
@@ -27,7 +40,7 @@ export function CmsImagePickerField({ label, name, mediaItems, defaultMediaId, h
   const selected = items.find((m) => m.id === mediaId);
 
   return (
-    <div className={ui.field}>
+    <div className={className ?? ui.field}>
       <label className={ui.label} htmlFor={selectId}>
         {label}
       </label>
@@ -62,6 +75,7 @@ export function CmsImagePickerField({ label, name, mediaItems, defaultMediaId, h
               const fd = new FormData();
               fd.set("file", file);
               fd.set("alt", file.name);
+              if (cropFeatured) fd.set("cropFeatured", "1");
               const res = await fetch("/api/permission/media/upload", { method: "POST", body: fd });
               const data = (await res.json()) as {
                 item?: { id: string; url: string; alt: string | null };
@@ -94,23 +108,52 @@ export function CmsImagePickerField({ label, name, mediaItems, defaultMediaId, h
           {busy ? "Uploading…" : "Upload image"}
         </label>
         <span className={busy ? ui.filePickerNameEmpty : ui.filePickerName}>
-          {busy ? "Saving to media library…" : "JPEG, PNG, WebP, GIF · max 5MB"}
+          {busy
+            ? "Saving to media library…"
+            : cropFeatured
+              ? "Upload from device · validated & cropped 900×750 · max 5MB"
+              : "JPEG, PNG, WebP, GIF · max 5MB"}
         </span>
       </div>
       {selected ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
-          src={selected.url}
-          alt={selected.alt || ""}
-          style={{
-            marginTop: "0.5rem",
-            maxWidth: "100%",
-            maxHeight: 120,
-            objectFit: "cover",
-            borderRadius: 6,
-            border: "1px solid #e2e5de",
-          }}
-        />
+        <div
+          style={
+            largePreview || cropFeatured
+              ? {
+                  marginTop: "0.75rem",
+                  maxWidth: largePreview ? 360 : 280,
+                  aspectRatio: cropFeatured ? "900 / 750" : undefined,
+                  borderRadius: 8,
+                  border: "1px solid #e2e5de",
+                  overflow: "hidden",
+                  background: "#f4f6f2",
+                }
+              : undefined
+          }
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={selected.url}
+            alt={selected.alt || ""}
+            style={
+              largePreview || cropFeatured
+                ? {
+                    width: "100%",
+                    height: "100%",
+                    objectFit: "cover",
+                    display: "block",
+                  }
+                : {
+                    marginTop: "0.5rem",
+                    maxWidth: "100%",
+                    maxHeight: 120,
+                    objectFit: "cover",
+                    borderRadius: 6,
+                    border: "1px solid #e2e5de",
+                  }
+            }
+          />
+        </div>
       ) : null}
       {error ? <p className={ui.alertError}>{error}</p> : null}
       {hint ? <p className={ui.hint}>{hint}</p> : null}

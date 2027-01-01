@@ -63,6 +63,8 @@ pm2 start server.js --name tewc --cwd /www/wwwroot/TEWC/.next/standalone --updat
 
 Or run `bash scripts/deploy-vps.sh` from the repo root after `chmod +x`.
 
+**PM2 / PORT:** The process runs with `--cwd .next/standalone`. Copy or symlink `.env` there (the deploy script does this) and ensure `PORT=3010` matches nginx `proxy_pass`. If the app binds to **3000** instead, PM2 did not see `PORT` — run `set -a && source .env && set +a` before `pm2 start`, or `cp .env .next/standalone/.env` then `pm2 restart tewc --update-env`.
+
 ## Document root
 
 aaPanel may set `root /www/wwwroot/<domain>;`. Do **not** serve an old static export from that folder for `/` when the app is Node-only—traffic should go through `proxy_pass` above.

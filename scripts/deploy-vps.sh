@@ -19,6 +19,8 @@ npm run build
 echo "==> Standalone assets"
 cp -r public .next/standalone/
 cp -r .next/static .next/standalone/.next/
+# Next standalone cwd has no repo .env; copy so PORT and secrets load.
+cp -f .env .next/standalone/.env
 
 echo "==> PM2 (standalone cwd)"
 pm2 delete tewc 2>/dev/null || true
