@@ -7,11 +7,16 @@ import { getSessionUser } from "@/lib/auth";
 import { getPlugAndPlayById } from "@/lib/plug-and-play";
 import { withDb } from "@/lib/api-error";
 import { revalidatePlugAndPlay } from "@/lib/revalidate-insights";
+import {
+  sanitizePlugPlayAudioUrl,
+  sanitizePlugPlayThumbnailUrl,
+  sanitizePlugPlayYoutubeUrl,
+} from "@/lib/plug-and-play-urls";
 
 const patchSchema = z.object({
   title: z.string().trim().min(1).max(500).optional(),
   subtitle: z.string().trim().max(200).nullable().optional(),
-  audioUrl: z.string().url().optional(),
+  audioUrl: z.string().min(1).max(2000).optional(),
   youtubeUrl: z.string().max(500).nullable().optional(),
   thumbnailUrl: z.string().max(2000).nullable().optional(),
   coverTheme: z.string().max(32).nullable().optional(),
@@ -42,15 +47,39 @@ export async function PATCH(request: Request, ctx: RouteCtx) {
     if (!body.success) return NextResponse.json({ error: "Invalid body" }, { status: 400 });
     const existing = await getPlugAndPlayById(id);
     if (!existing) return NextResponse.json({ error: "Not found" }, { status: 404 });
-  const d = body.data;
-  await db
+    const d = body.data;
+    let audioUrl: string | undefined;
+    if (d.audioUrl !== undefined) {
+      const safe = sanitizePlugPlayAudioUrl(d.audioUrl);
+      if (!safe) return NextResponse.json({ error: "Invalid audio URL" }, { status: 400 });
+      audioUrl = safe;
+    }
+    const youtubeUrl =
+      d.youtubeUrl === undefined
+        ? undefined
+        : d.youtubeUrl === null
+          ? null
+          : sanitizePlugPlayYoutubeUrl(d.youtubeUrl);
+    if (d.youtubeUrl && youtubeUrl === null) {
+      return NextResponse.json({ error: "Invalid YouTube URL" }, { status: 400 });
+    }
+    const thumbnailUrl =
+      d.thumbnailUrl === undefined
+        ? undefined
+        : d.thumbnailUrl === null
+          ? null
+          : sanitizePlugPlayThumbnailUrl(d.thumbnailUrl);
+    if (d.thumbnailUrl && thumbnailUrl === null) {
+      return NextResponse.json({ error: "Invalid thumbnail URL" }, { status: 400 });
+    }
+    await db
     .update(plugPlayItems)
     .set({
       ...(d.title !== undefined ? { title: d.title } : {}),
       ...(d.subtitle !== undefined ? { subtitle: d.subtitle } : {}),
-      ...(d.audioUrl !== undefined ? { audioUrl: d.audioUrl } : {}),
-      ...(d.youtubeUrl !== undefined ? { youtubeUrl: d.youtubeUrl } : {}),
-      ...(d.thumbnailUrl !== undefined ? { thumbnailUrl: d.thumbnailUrl } : {}),
+      ...(audioUrl !== undefined ? { audioUrl } : {}),
+      ...(youtubeUrl !== undefined ? { youtubeUrl } : {}),
+      ...(thumbnailUrl !== undefined ? { thumbnailUrl } : {}),
       ...(d.coverTheme !== undefined ? { coverTheme: d.coverTheme } : {}),
       ...(d.postId !== undefined ? { postId: d.postId } : {}),
       ...(d.sortOrder !== undefined ? { sortOrder: d.sortOrder } : {}),

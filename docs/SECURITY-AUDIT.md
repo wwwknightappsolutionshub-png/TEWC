@@ -27,7 +27,7 @@
 
 | Risk | Severity | Fix |
 |------|----------|-----|
-| Mailing list single opt-in / list bombing | High | Double opt-in; generic subscribe response |
+| Mailing list list bombing | Medium | Rate limits, honeypot, timing, `Sec-Fetch-Site`; single opt-in by product choice |
 | Republish spamming entire list | Medium | Notify only on first publish |
 | Spoofed `X-Forwarded-For` bypassing rate limits | Medium | `BEHIND_REVERSE_PROXY` + `X-Real-IP` (see `docs/VPS-NGINX.md`) |
 | Comments API on **draft** slugs | Medium | `GET …/comments` requires `status = published` |
@@ -38,6 +38,15 @@
 | Stored XSS via `javascript:` links in post HTML | Medium | `sanitizePostHtml` schemes + anchor transform |
 | Invalid CMS session cookie reaching shell | Medium | CMS layout redirect; API session probe in middleware |
 | Sharp decompress DoS on featured crop | Low | `limitInputPixels` on crop pipeline |
+
+## Pen-test pass (2026-01-01, #2) — fixed in code
+
+| Risk | Severity | Fix |
+|------|----------|-----|
+| Cross-site POST spam (mailing / PWA) | Medium | Reject `Sec-Fetch-Site: cross-site` on public POST APIs |
+| Plug & Play `javascript:` / `data:` / credentialed URLs | Medium | `parseSafeMediaUrl` + YouTube host allowlist on CMS API/actions |
+| Mailing signup moderator email header smuggling | Low | Strip `\r\n` from names/emails in notifier |
+| Single opt-in list + MODERATOR notify load | Medium | Rate limits (burst + hourly) + honeypot + timing (see mailing validation) |
 
 ## Residual / accepted risks
 

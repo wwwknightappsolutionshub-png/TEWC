@@ -7,7 +7,11 @@ import {
   normalizeSubscriberEmail,
   signMailingUnsubscribe,
 } from "@/lib/mailing-list/tokens";
-import { sendBrandedEmail } from "@/lib/email";
+import {
+  notifyModeratorsNewMailingSubscriber,
+  sendBrandedEmail,
+} from "@/lib/email";
+import { sanitizeSubscriberName } from "@/lib/mailing-list/validation";
 import { brandedEmailHtml } from "@/lib/email/branded-layout";
 import { resolvePublicSiteOrigin } from "@/lib/public-site-url";
 import { getSiteSettings } from "@/lib/settings";
@@ -55,13 +59,13 @@ export async function listActiveMailingSubscribers() {
 }
 
 /**
- * Double opt-in: always succeeds from the API (no enumeration); sends confirm mail when appropriate.
+ * Single opt-in: always succeeds from the API (no enumeration); welcome mail + moderator notify when newly active.
  */
 export async function subscribeToMailingList(
   input: MailingSubscribeInput,
 ): Promise<{ ok: true } | { ok: false; code: "invalid" }> {
   const email = normalizeSubscriberEmail(input.email);
-  const name = input.name.trim().slice(0, 200);
+  const name = sanitizeSubscriberName(input.name);
   if (!email.includes("@") || name.length < 1) return { ok: false, code: "invalid" };
 
   const existing = await db
@@ -71,6 +75,7 @@ export async function subscribeToMailingList(
     .limit(1);
 
   const now = input.consentAt;
+  const confirmedAt = now;
 
   if (existing[0]) {
     const row = existing[0];
@@ -78,7 +83,11 @@ export async function subscribeToMailingList(
       return { ok: true };
     }
     if (!row.unsubscribedAt && !row.confirmedAt) {
-      await sendMailingConfirmEmail(email, name, row.id);
+      await db
+        .update(mailingListSubscribers)
+        .set({ name, confirmedAt, consentText: input.consentText, consentAt: now })
+        .where(eq(mailingListSubscribers.id, row.id));
+      await deliverSingleOptInEmails(email, name, row.id);
       return { ok: true };
     }
     await db
@@ -89,12 +98,12 @@ export async function subscribeToMailingList(
         consentAt: now,
         signupIp: input.signupIp,
         subscribedAt: now,
-        confirmedAt: null,
+        confirmedAt,
         unsubscribedAt: null,
         unsubscribeTokenHash: signMailingUnsubscribe(row.id),
       })
       .where(eq(mailingListSubscribers.id, row.id));
-    await sendMailingConfirmEmail(email, name, row.id);
+    await deliverSingleOptInEmails(email, name, row.id);
     return { ok: true };
   }
 
@@ -107,7 +116,7 @@ export async function subscribeToMailingList(
       consentAt: now,
       signupIp: input.signupIp,
       subscribedAt: now,
-      confirmedAt: null,
+      confirmedAt,
       unsubscribeTokenHash: "pending",
     })
     .returning({ id: mailingListSubscribers.id });
@@ -118,8 +127,27 @@ export async function subscribeToMailingList(
     .set({ unsubscribeTokenHash: signMailingUnsubscribe(id) })
     .where(eq(mailingListSubscribers.id, id));
 
-  await sendMailingConfirmEmail(email, name, id);
+  await deliverSingleOptInEmails(email, name, id);
   return { ok: true };
+}
+
+async function deliverSingleOptInEmails(to: string, name: string, subscriberId: string) {
+  try {
+    const welcome = await sendMailingWelcomeEmail(to, name, subscriberId);
+    if (!welcome.sent) {
+      console.warn("[mailing-list] welcome email not sent", welcome.reason, { to });
+    }
+  } catch (e) {
+    console.error("[mailing-list] welcome email failed", e);
+  }
+  try {
+    const mod = await notifyModeratorsNewMailingSubscriber(name, to);
+    if (!mod.sent && mod.reason !== "no_moderator") {
+      console.warn("[mailing-list] moderator notify not sent", mod.reason);
+    }
+  } catch (e) {
+    console.error("[mailing-list] moderator notify failed", e);
+  }
 }
 
 export async function confirmMailingBySignedLink(
@@ -197,16 +225,16 @@ async function sendMailingWelcomeEmail(to: string, name: string, subscriberId: s
   const unsubscribeUrl = buildMailingUnsubscribeUrl(origin, subscriberId);
   const bodyHtml = `
 <p>Hi ${escape(name)},</p>
-<p>Thanks for confirming. We will send occasional updates when new insights are published.</p>
+<p>Thanks for joining our mailing list. We will send occasional updates when new insights are published.</p>
 <p style="margin-top:24px;"><a href="${unsubscribeUrl}" style="color:#064722;font-weight:600;">Unsubscribe</a> from this list at any time.</p>`;
   const html = brandedEmailHtml({
     siteName: settings.siteName,
     heading: "We Are Glad To Have You On Our List",
     preheader: "You are subscribed to our mailing list.",
     bodyHtml,
-    footerExtra: `You received this because you confirmed our mailing list at ${escapeHtmlSite(settings.siteName)}.`,
+    footerExtra: `You received this because you joined our mailing list at ${escapeHtmlSite(settings.siteName)}.`,
   });
-  await sendBrandedEmail(
+  return sendBrandedEmail(
     to,
     `Welcome to ${settings.siteName}`,
     html,

@@ -8,6 +8,11 @@ import { plugPlayItems } from "@/drizzle/schema";
 import { getSessionUser } from "@/lib/auth";
 import { persistSortOrder } from "@/lib/sort-order";
 import { revalidatePlugAndPlay } from "@/lib/revalidate-insights";
+import {
+  sanitizePlugPlayAudioUrl,
+  sanitizePlugPlayThumbnailUrl,
+  sanitizePlugPlayYoutubeUrl,
+} from "@/lib/plug-and-play-urls";
 
 const reorderSchema = z.array(z.string().uuid()).min(1).max(500);
 
@@ -15,7 +20,7 @@ const itemSchema = z.object({
   id: z.string().uuid().optional(),
   title: z.string().trim().min(1).max(500),
   subtitle: z.string().trim().max(200).optional().or(z.literal("")),
-  audioUrl: z.string().trim().url().max(2000),
+  audioUrl: z.string().trim().min(1).max(2000),
   youtubeUrl: z.string().trim().max(500).optional().or(z.literal("")),
   thumbnailUrl: z.string().trim().max(2000).optional().or(z.literal("")),
   coverTheme: z.string().trim().max(32).optional().or(z.literal("")),
@@ -47,13 +52,23 @@ export async function savePlugAndPlayAction(formData: FormData) {
   if (!parsed.success) return { error: "Invalid fields" };
 
   const data = parsed.data;
+  const audioUrl = sanitizePlugPlayAudioUrl(data.audioUrl);
+  if (!audioUrl) return { error: "Audio URL must be HTTPS or an uploaded file path." };
+  const youtubeUrl = sanitizePlugPlayYoutubeUrl(data.youtubeUrl);
+  if (data.youtubeUrl?.trim() && !youtubeUrl) {
+    return { error: "YouTube URL must be a valid youtube.com or youtu.be link." };
+  }
+  const thumbnailUrl = sanitizePlugPlayThumbnailUrl(data.thumbnailUrl);
+  if (data.thumbnailUrl?.trim() && !thumbnailUrl) {
+    return { error: "Thumbnail must be HTTPS or an uploaded file path." };
+  }
   const now = new Date();
   const values = {
     title: data.title,
     subtitle: data.subtitle?.trim() || null,
-    audioUrl: data.audioUrl,
-    youtubeUrl: data.youtubeUrl?.trim() || null,
-    thumbnailUrl: data.thumbnailUrl?.trim() || null,
+    audioUrl,
+    youtubeUrl,
+    thumbnailUrl,
     coverTheme: data.coverTheme?.trim() || null,
     postId: data.postId && data.postId.length > 0 ? data.postId : null,
     sortOrder: data.sortOrder ?? 0,

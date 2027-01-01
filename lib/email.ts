@@ -120,6 +120,22 @@ export async function notifyModeratorsNewComment(postTitle: string, authorName: 
   );
 }
 
+export async function notifyModeratorsNewMailingSubscriber(
+  subscriberName: string,
+  subscriberEmail: string,
+) {
+  const to = process.env.MODERATOR_EMAIL?.trim();
+  if (!to) return { sent: false as const, reason: "no_moderator" as const };
+  const site = process.env.SITE_URL ?? "http://localhost:3000";
+  const name = subscriberName.replace(/[\r\n]+/g, " ").trim().slice(0, 120);
+  const email = subscriberEmail.replace(/[\r\n]+/g, "").trim().slice(0, 255);
+  return sendTransactionalEmail(
+    to,
+    `[TEWC] New mailing list signup`,
+    `${name} (${email}) joined the mailing list.\n\nAdmin list: ${site}/permission/mailing-list`,
+  );
+}
+
 export async function notifyVisitorCommentApproved(
   to: string,
   postTitle: string,

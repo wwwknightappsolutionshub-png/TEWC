@@ -16,11 +16,16 @@ npm run db:migrate
 echo "==> Build"
 npm run build
 
+if [[ ! -f .next/standalone/server.js ]]; then
+  echo "Build did not produce .next/standalone/server.js" >&2
+  exit 1
+fi
+
 echo "==> Standalone assets"
 cp -r public .next/standalone/
 cp -r .next/static .next/standalone/.next/
-# Next standalone cwd has no repo .env; copy so PORT and secrets load.
-cp -f .env .next/standalone/.env
+# Symlink so PM2 cwd always sees PORT, secrets, and SMTP without stale copies.
+ln -sf "$ROOT/.env" "$ROOT/.next/standalone/.env"
 
 echo "==> PM2 (standalone cwd)"
 pm2 delete tewc 2>/dev/null || true

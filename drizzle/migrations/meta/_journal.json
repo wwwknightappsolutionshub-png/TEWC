@@ -162,6 +162,13 @@
       "when": 1735776000000,
       "tag": "0022_mailing_list_pwa_install",
       "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1735862400000,
+      "tag": "0023_mailing_list_confirm",
+      "breakpoints": true
     }
   ]
 }
