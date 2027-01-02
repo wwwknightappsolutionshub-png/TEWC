@@ -184,7 +184,8 @@ describe("CMS CRUD (server actions + permission API)", () => {
     const slug = uniqueSlug("scheduled-post");
     const bodyJson = lexicalBodyWithText("Scheduled visibility body.");
     const future = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
-    const scheduledAt = future.toISOString().slice(0, 16);
+    const { formatScheduleDatetimeLocal } = await import("@/lib/schedule-clock");
+    const scheduledAt = formatScheduleDatetimeLocal(future, "UTC");
 
     const createFd = new FormData();
     createFd.set("title", "Scheduled visibility");

@@ -15,6 +15,10 @@ import { persistSortOrder } from "@/lib/sort-order";
 import { revalidateInsights } from "@/lib/revalidate-insights";
 import { ensureFeaturedMediaDimensions } from "@/lib/featured-image-crop";
 import { emailSubscribersAboutPublishedPost } from "@/lib/mailing-list/notify-published-post";
+import {
+  getScheduleTimezone,
+  parseScheduleDatetimeLocal,
+} from "@/lib/schedule-clock";
 
 const reorderSchema = z.array(z.string().uuid()).min(1).max(500);
 
@@ -94,7 +98,7 @@ export async function savePostAction(formData: FormData) {
     ogMediaId,
   };
   const scheduledAt = parsed.data.scheduledAt
-    ? new Date(parsed.data.scheduledAt)
+    ? parseScheduleDatetimeLocal(parsed.data.scheduledAt)
     : null;
   const scheduleFields =
     scheduledAt && !Number.isNaN(scheduledAt.getTime()) && scheduledAt > now
@@ -258,8 +262,7 @@ export type PublishPostResult =
 
 function parseScheduleInput(value: string | null | undefined): Date | null {
   if (!value?.trim()) return null;
-  const d = new Date(value.trim());
-  return Number.isNaN(d.getTime()) ? null : d;
+  return parseScheduleDatetimeLocal(value.trim(), getScheduleTimezone());
 }
 
 /** Publish now, or queue until `scheduledAt` when in the future (unless `immediate`). */
@@ -274,9 +277,23 @@ export async function publishPostAction(
   const row = existing[0];
   if (!row?.bodyHtml?.trim()) return { error: "Add content before publishing" };
 
+  const explicitScheduleRaw = options?.scheduledAt?.trim();
   const fromOptions = parseScheduleInput(options?.scheduledAt);
   const scheduledAt =
     fromOptions ?? (row.scheduledAt ? new Date(row.scheduledAt) : null);
+
+  if (!options?.immediate && explicitScheduleRaw) {
+    if (!fromOptions) {
+      return { error: "Invalid schedule time. Use the date/time picker." };
+    }
+    if (fromOptions.getTime() <= now.getTime()) {
+      return {
+        error:
+          "That schedule time is already past on the server clock. Pick a later time or use Publish now.",
+      };
+    }
+  }
+
   const defer =
     !options?.immediate &&
     scheduledAt &&

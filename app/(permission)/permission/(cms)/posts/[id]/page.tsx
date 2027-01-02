@@ -5,7 +5,11 @@ import { PostImportFlash } from "@/components/cms/PostImportFlash";
 import { RevisionRestoreButton } from "@/components/cms/RevisionRestoreButton";
 import { listMedia } from "@/lib/media";
 import { PostEditorForm } from "@/components/PostEditorForm";
-import { getScheduleServerNowMs, getScheduleTimezone } from "@/lib/schedule-clock";
+import {
+  formatScheduleDatetimeLocal,
+  getScheduleServerNowMs,
+  getScheduleTimezone,
+} from "@/lib/schedule-clock";
 import { cms as ui } from "../../../cms-classes";
 
 export default async function EditPostPage({
@@ -55,6 +59,11 @@ export default async function EditPostPage({
       <PostEditorForm
         scheduleServerNowMs={getScheduleServerNowMs()}
         scheduleTimezone={getScheduleTimezone()}
+        defaultScheduleInput={
+          post.scheduledAt
+            ? formatScheduleDatetimeLocal(new Date(post.scheduledAt), getScheduleTimezone())
+            : ""
+        }
         post={{
           id: post.id,
           title: post.title,

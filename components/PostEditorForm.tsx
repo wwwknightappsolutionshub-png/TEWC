@@ -14,6 +14,7 @@ import {
 } from "@/app/actions/posts";
 import { cms as ui } from "@/app/(permission)/permission/cms-classes";
 import { useActionFeedback } from "@/components/ActionFeedback";
+import { formatScheduleDatetimeLocal, parseScheduleDatetimeLocal } from "@/lib/schedule-clock";
 
 const emptyLexical = JSON.stringify({
   root: {
@@ -44,6 +45,7 @@ export function PostEditorForm({
   mediaItems,
   scheduleServerNowMs,
   scheduleTimezone,
+  defaultScheduleInput = "",
 }: {
   post?: {
     id: string;
@@ -68,6 +70,7 @@ export function PostEditorForm({
   mediaItems: MediaItem[];
   scheduleServerNowMs: number;
   scheduleTimezone: string;
+  defaultScheduleInput?: string;
 }) {
   const router = useRouter();
   const { notifySuccess, notifyError } = useActionFeedback();
@@ -95,23 +98,20 @@ export function PostEditorForm({
 
   const formRef = useRef<HTMLFormElement>(null);
 
-  const initialSchedule = post?.scheduledAt
-    ? new Date(post.scheduledAt).toISOString().slice(0, 16)
-    : "";
-  const [scheduleInput, setScheduleInput] = useState(initialSchedule);
+  const [scheduleInput, setScheduleInput] = useState(defaultScheduleInput);
 
   useEffect(() => {
-    if (post?.scheduledAt) {
-      setScheduleInput(new Date(post.scheduledAt).toISOString().slice(0, 16));
-    }
-  }, [post?.scheduledAt, post?.status]);
+    setScheduleInput(defaultScheduleInput);
+  }, [defaultScheduleInput]);
 
   const futureScheduleMs = useMemo(() => {
     if (!scheduleInput.trim()) return null;
-    const t = new Date(scheduleInput).getTime();
-    if (Number.isNaN(t) || t <= Date.now()) return null;
+    const parsed = parseScheduleDatetimeLocal(scheduleInput, scheduleTimezone);
+    if (!parsed) return null;
+    const t = parsed.getTime();
+    if (t <= Date.now()) return null;
     return t;
-  }, [scheduleInput]);
+  }, [scheduleInput, scheduleTimezone]);
 
   async function saveThenPublish(immediate: boolean) {
     const form = formRef.current;
