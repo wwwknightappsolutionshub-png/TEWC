@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { cms as ui } from "@/app/(permission)/permission/cms-classes";
 import { useActionFeedback } from "@/components/ActionFeedback";
 
@@ -18,6 +18,12 @@ type PickerProps = {
   className?: string;
 };
 
+function resolvePreviewSrc(item: CmsMediaOption | undefined, blobUrl: string | null): string | null {
+  if (blobUrl) return blobUrl;
+  if (!item?.url) return null;
+  return item.url;
+}
+
 export function CmsImagePickerField({
   label,
   name,
@@ -34,10 +40,37 @@ export function CmsImagePickerField({
   const [mediaId, setMediaId] = useState(defaultMediaId ?? "");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [localPreviewUrl, setLocalPreviewUrl] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
+  const localPreviewRef = useRef<string | null>(null);
   const { notifySuccess, notifyError } = useActionFeedback();
 
+  useEffect(() => {
+    setItems(mediaItems);
+  }, [mediaItems]);
+
+  useEffect(() => {
+    setMediaId(defaultMediaId ?? "");
+  }, [defaultMediaId]);
+
+  useEffect(() => {
+    return () => {
+      if (localPreviewRef.current) {
+        URL.revokeObjectURL(localPreviewRef.current);
+      }
+    };
+  }, []);
+
+  const clearLocalPreview = () => {
+    if (localPreviewRef.current) {
+      URL.revokeObjectURL(localPreviewRef.current);
+      localPreviewRef.current = null;
+    }
+    setLocalPreviewUrl(null);
+  };
+
   const selected = items.find((m) => m.id === mediaId);
+  const previewSrc = resolvePreviewSrc(selected, localPreviewUrl);
   const ogPreview = largePreview ? false : !cropFeatured;
   const previewBoxClass = ogPreview
     ? `${ui.imagePickerPreviewBox} ${ui.imagePickerPreviewBoxOg}`
@@ -58,7 +91,10 @@ export function CmsImagePickerField({
             className={ui.select}
             id={selectId}
             value={mediaId}
-            onChange={(e) => setMediaId(e.target.value)}
+            onChange={(e) => {
+              clearLocalPreview();
+              setMediaId(e.target.value);
+            }}
           >
             <option value="">None</option>
             {items.map((m) => (
@@ -78,6 +114,10 @@ export function CmsImagePickerField({
               onChange={async (e) => {
                 const file = e.target.files?.[0];
                 if (!file) return;
+                clearLocalPreview();
+                const blob = URL.createObjectURL(file);
+                localPreviewRef.current = blob;
+                setLocalPreviewUrl(blob);
                 setBusy(true);
                 setError(null);
                 try {
@@ -85,7 +125,11 @@ export function CmsImagePickerField({
                   fd.set("file", file);
                   fd.set("alt", file.name);
                   if (cropFeatured) fd.set("cropFeatured", "1");
-                  const res = await fetch("/api/permission/media/upload", { method: "POST", body: fd });
+                  const res = await fetch("/api/permission/media/upload", {
+                    method: "POST",
+                    body: fd,
+                    credentials: "same-origin",
+                  });
                   const data = (await res.json()) as {
                     item?: { id: string; url: string; alt: string | null };
                     error?: string;
@@ -94,6 +138,7 @@ export function CmsImagePickerField({
                     const msg = data.error ?? "Upload failed";
                     setError(msg);
                     notifyError(msg);
+                    clearLocalPreview();
                     return;
                   }
                   const item = {
@@ -103,10 +148,12 @@ export function CmsImagePickerField({
                   };
                   setItems((prev) => (prev.some((p) => p.id === item.id) ? prev : [item, ...prev]));
                   setMediaId(item.id);
+                  clearLocalPreview();
                   notifySuccess("Image uploaded to media library.");
                 } catch {
                   setError("Upload failed");
                   notifyError("Upload failed");
+                  clearLocalPreview();
                 } finally {
                   setBusy(false);
                   if (fileRef.current) fileRef.current.value = "";
@@ -124,13 +171,36 @@ export function CmsImagePickerField({
                   : "JPEG, PNG, WebP, GIF · max 5MB"}
             </span>
           </div>
+          {mediaId || localPreviewUrl ? (
+            <button
+              className={ui.btnSecondary}
+              type="button"
+              disabled={busy}
+              onClick={() => {
+                clearLocalPreview();
+                setMediaId("");
+                setError(null);
+              }}
+            >
+              Remove from post
+            </button>
+          ) : null}
           {error ? <p className={ui.alertError}>{error}</p> : null}
         </div>
         <div className={ui.imagePickerPreview}>
-          {selected ? (
+          {previewSrc ? (
             <div className={previewBoxClass}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={selected.url} alt={selected.alt || ""} />
+              <img
+                key={previewSrc}
+                src={previewSrc}
+                alt={selected?.alt || "Selected image preview"}
+                onError={() => {
+                  if (!localPreviewUrl) {
+                    setError("Preview could not load. Save the post and refresh, or re-upload.");
+                  }
+                }}
+              />
             </div>
           ) : (
             <div className={previewEmptyClass} aria-hidden>

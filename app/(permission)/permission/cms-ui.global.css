@@ -491,8 +491,11 @@
 }
 
 .cms-ui-imagePickerPreviewBox {
+  display: block;
+  position: relative;
   width: 100%;
   max-width: 280px;
+  min-height: 120px;
   aspect-ratio: 900 / 750;
   border-radius: 8px;
   border: 1px solid #e2e5de;
