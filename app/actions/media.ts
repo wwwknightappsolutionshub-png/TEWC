@@ -1,8 +1,8 @@
 "use server";
 
 import { unlink } from "fs/promises";
-import path from "path";
 import { eq } from "drizzle-orm";
+import { resolveUploadFilePath } from "@/lib/uploads-dir";
 import { revalidatePath } from "next/cache";
 import { db } from "@/lib/db";
 import { media } from "@/drizzle/schema";
@@ -19,7 +19,7 @@ export async function deleteMediaAction(
   if (!item) return { error: "File not found." };
   await db.delete(media).where(eq(media.id, id));
   try {
-    await unlink(path.join(process.cwd(), "public", "uploads", item.storageKey));
+    await unlink(resolveUploadFilePath(item.storageKey));
   } catch {
     /* missing file */
   }

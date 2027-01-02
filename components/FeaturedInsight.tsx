@@ -6,20 +6,23 @@ type Props = {
   title: string;
   excerpt: string;
   categoryName: string;
+  coverType: "image" | "illustration";
+  coverTheme: string | null;
   featuredImageUrl: string | null;
 };
 
 export function FeaturedInsight(p: Props) {
+  const useImage = p.coverType === "image" && Boolean(p.featuredImageUrl);
+
   return (
     <article className={styles.card}>
       <Link href={`/insights/${p.slug}`}>
         <div
           className={styles.media}
-          style={
-            p.featuredImageUrl
-              ? { backgroundImage: `url(${p.featuredImageUrl})` }
-              : undefined
-          }
+          style={{
+            backgroundImage: useImage ? `url(${p.featuredImageUrl})` : undefined,
+            backgroundColor: useImage ? undefined : (p.coverTheme ?? undefined),
+          }}
         />
         <div className={styles.body}>
           <p className={styles.eyebrow}>

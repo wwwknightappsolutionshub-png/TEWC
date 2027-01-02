@@ -24,6 +24,12 @@ fi
 echo "==> Standalone assets"
 cp -r public .next/standalone/
 cp -r .next/static .next/standalone/.next/
+mkdir -p "$ROOT/public/uploads"
+if [ -d "$ROOT/.next/standalone/public/uploads" ] && [ ! -L "$ROOT/.next/standalone/public/uploads" ]; then
+  cp -an "$ROOT/.next/standalone/public/uploads/." "$ROOT/public/uploads/" 2>/dev/null || true
+fi
+rm -rf "$ROOT/.next/standalone/public/uploads"
+ln -sf "$ROOT/public/uploads" "$ROOT/.next/standalone/public/uploads"
 # Symlink so PM2 cwd always sees PORT, secrets, and SMTP without stale copies.
 ln -sf "$ROOT/.env" "$ROOT/.next/standalone/.env"
 

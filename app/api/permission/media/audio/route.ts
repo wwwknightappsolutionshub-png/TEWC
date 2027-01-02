@@ -1,6 +1,7 @@
 import { writeFile, mkdir } from "fs/promises";
-import path from "path";
 import { NextResponse } from "next/server";
+import path from "path";
+import { resolveUploadsDirectory } from "@/lib/uploads-dir";
 import { db } from "@/lib/db";
 import { media } from "@/drizzle/schema";
 import { getSessionUser } from "@/lib/auth";
@@ -30,7 +31,7 @@ export async function POST(request: Request) {
   if (!mime || !isAllowedAudioMime(mime)) {
     return NextResponse.json({ error: "Unsupported or unrecognized audio content" }, { status: 400 });
   }
-  const dir = path.join(process.cwd(), "public", "uploads");
+  const dir = resolveUploadsDirectory();
   await mkdir(dir, { recursive: true });
   const key = `audio-${rotatedStorageName(mime)}`;
   const full = path.join(dir, key);

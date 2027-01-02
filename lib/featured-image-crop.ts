@@ -1,6 +1,6 @@
 import { readFile, writeFile } from "fs/promises";
-import path from "path";
 import sharp from "sharp";
+import { resolveUploadFilePath } from "@/lib/uploads-dir";
 import { eq } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { media } from "@/drizzle/schema";
@@ -25,7 +25,7 @@ export async function ensureFeaturedMediaDimensions(mediaId: string): Promise<vo
   const item = row[0];
   if (!item || !item.mimeType.startsWith("image/")) return;
 
-  const filePath = path.join(process.cwd(), "public", "uploads", item.storageKey);
+  const filePath = resolveUploadFilePath(item.storageKey);
   const raw = await readFile(filePath);
   const cropped = await cropCoverToFeaturedDimensions(raw);
   await writeFile(filePath, cropped);

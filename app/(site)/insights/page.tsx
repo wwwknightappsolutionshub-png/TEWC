@@ -87,6 +87,8 @@ export default async function InsightsPage() {
           title={featured.title}
           excerpt={featured.excerpt}
           categoryName={featured.categoryName}
+          coverType={featured.coverType}
+          coverTheme={featured.coverTheme}
           featuredImageUrl={featured.featuredImageUrl}
         />
       )}

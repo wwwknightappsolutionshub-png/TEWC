@@ -8,6 +8,7 @@ import {
   FEATURED_HEIGHT,
   FEATURED_WIDTH,
 } from "@/lib/featured-image-crop";
+import { resolveUploadsDirectory } from "@/lib/uploads-dir";
 
 const IMAGE_MAX_BYTES = 5 * 1024 * 1024;
 
@@ -30,7 +31,7 @@ export async function storeImageUpload(
     bytes = Buffer.from(await cropCoverToFeaturedDimensions(bytes));
     outMime = "image/jpeg";
   }
-  const dir = path.join(process.cwd(), "public", "uploads");
+  const dir = resolveUploadsDirectory();
   await mkdir(dir, { recursive: true });
   const key = rotatedStorageName(outMime);
   await writeFile(path.join(dir, key), bytes);
