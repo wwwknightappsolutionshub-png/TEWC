@@ -777,6 +777,21 @@
   color: #6b7268;
 }
 
+.cms-ui-mediaPickerSelection {
+  margin: 0;
+  font-size: 0.9rem;
+  color: #1a1f18;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cms-ui-mediaPickerActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
 .cms-ui-mediaGrid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));

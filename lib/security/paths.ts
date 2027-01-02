@@ -11,6 +11,7 @@ export function isKnownAppPath(pathname: string): boolean {
   if (pathname === "/robots.txt" || pathname === "/sitemap.xml") return true;
   if (pathname === "/manifest.webmanifest") return true;
   if (pathname.startsWith("/uploads/")) return true;
+  if (pathname.startsWith("/api/serve-upload/")) return true;
   if (pathname.startsWith("/og/")) return true;
   if (pathname.startsWith("/pwa/")) return true;
   if (pathname.startsWith("/_next/")) return true;

@@ -5,6 +5,14 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   productionBrowserSourceMaps: false,
   serverExternalPackages: ["pdf-parse", "mammoth", "postgres", "web-push", "sharp", "nodemailer"],
+  async rewrites() {
+    return [
+      {
+        source: "/uploads/:file",
+        destination: "/api/serve-upload/:file",
+      },
+    ];
+  },
   async headers() {
     return [
       {

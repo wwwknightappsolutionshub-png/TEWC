@@ -74,6 +74,8 @@ export const cms = {
   filePickerButton: "cms-ui-filePickerButton",
   filePickerName: "cms-ui-filePickerName",
   filePickerNameEmpty: "cms-ui-filePickerNameEmpty",
+  mediaPickerSelection: "cms-ui-mediaPickerSelection",
+  mediaPickerActions: "cms-ui-mediaPickerActions",
   mediaGrid: "cms-ui-mediaGrid",
   mediaCard: "cms-ui-mediaCard",
   mediaThumb: "cms-ui-mediaThumb",

@@ -6,6 +6,7 @@ import { CmsInlineActionForm } from "@/components/cms/CmsInlineActionForm";
 import { MediaLibraryUploadForm } from "@/components/cms/MediaLibraryUploadForm";
 import { MediaUploadFlash } from "@/components/cms/MediaUploadFlash";
 import { getSessionUser } from "@/lib/auth";
+import { mediaSrcFromUrl } from "@/lib/media-src";
 import { cms as ui } from "../../cms-classes";
 
 export default async function MediaPage({
@@ -44,8 +45,8 @@ export default async function MediaPage({
         {rows.map((m) => (
           <li key={m.id} className={ui.mediaCard}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img className={ui.mediaThumb} src={m.url} alt={m.alt || ""} />
-            <a className={ui.linkQuiet} href={m.url}>
+            <img className={ui.mediaThumb} src={mediaSrcFromUrl(m.url)} alt={m.alt || ""} />
+            <a className={ui.linkQuiet} href={mediaSrcFromUrl(m.url)} target="_blank" rel="noreferrer">
               Open
             </a>
             <p className={ui.mediaMeta}>{m.alt || "No alt text"}</p>
