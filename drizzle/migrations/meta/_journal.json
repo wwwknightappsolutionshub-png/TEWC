@@ -169,6 +169,13 @@
       "when": 1735862400000,
       "tag": "0023_mailing_list_confirm",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1735869600000,
+      "tag": "0024_auth_mfa_challenges",
+      "breakpoints": true
     }
   ]
 }

@@ -6,6 +6,9 @@ export type AuditEventType =
   | "login_success"
   | "login_failed"
   | "login_locked"
+  | "mfa_sent"
+  | "mfa_failed"
+  | "mfa_locked"
   | "logout"
   | "password_changed"
   | "user_created"
@@ -36,6 +39,7 @@ const ALERT_EVENTS = new Set<AuditEventType>([
   "login_success",
   "login_failed",
   "login_locked",
+  "mfa_locked",
   "password_changed",
   "route_probe_block",
 ]);

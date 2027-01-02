@@ -103,3 +103,15 @@ The app rate-limits by client IP. In production you must **not** trust a client-
    With this flag, TEWC uses **`X-Real-IP` only** for rate limiting (not the first `X-Forwarded-For` hop).
 
 3. After deploy, from an external IP, trigger a subscribe rate limit or check audit logs; the masked IP should match your real client, not `127.0.0.1` unless you tested from localhost through the proxy.
+
+## Hide server version and `X-Powered-By`
+
+- **Next.js:** `poweredByHeader: false` is set in `next.config.ts` (no `X-Powered-By` from Node).
+- **nginx (recommended):** in the `http` block or your site config:
+
+```nginx
+server_tokens off;
+proxy_hide_header X-Powered-By;
+```
+
+Reload nginx after changes. aaPanel may expose version in its default pages—use the Node reverse proxy for the app host as above.

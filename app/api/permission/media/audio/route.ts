@@ -7,10 +7,14 @@ import { media } from "@/drizzle/schema";
 import { getSessionUser } from "@/lib/auth";
 import { rotatedStorageName, sniffAudioMime } from "@/lib/file-sniff";
 import { isAllowedAudioMime } from "@/lib/media-upload";
+import { enforcePermissionUploadRate } from "@/lib/security/upload-rate";
 
 export const runtime = "nodejs";
 
 export async function POST(request: Request) {
+  const uploadLimit = await enforcePermissionUploadRate(request);
+  if (uploadLimit) return uploadLimit;
+
   const user = await getSessionUser();
   if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 

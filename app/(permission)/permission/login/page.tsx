@@ -45,6 +45,11 @@ export default async function PermissionLoginPage({
               Invalid credentials.
             </p>
           )}
+          {error === "mfa_expired" && (
+            <p className={styles.error} role="alert">
+              Verification expired. Sign in again to receive a new code.
+            </p>
+          )}
           <form className={styles.form} action={loginAction}>
             <label className={styles.label}>
               Email

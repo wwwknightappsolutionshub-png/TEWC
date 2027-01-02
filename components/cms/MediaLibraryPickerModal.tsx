@@ -51,7 +51,7 @@ export function MediaLibraryPickerModal({
           ) : (
             <ul className={styles.grid}>
               {items.map((m) => (
-                <li key={m.id}>
+                <li key={m.id} className={styles.gridItem}>
                   <button
                     type="button"
                     className={`${styles.card} ${m.id === selectedId ? styles.cardSelected : ""}`}
@@ -60,13 +60,17 @@ export function MediaLibraryPickerModal({
                       onClose();
                     }}
                   >
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      className={styles.thumb}
-                      src={mediaSrcFromUrl(m.url)}
-                      alt={m.alt || ""}
-                      loading="lazy"
-                    />
+                    <span className={styles.thumbWrap}>
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        className={styles.thumb}
+                        src={mediaSrcFromUrl(m.url)}
+                        alt={m.alt || ""}
+                        loading="lazy"
+                        width={300}
+                        height={300}
+                      />
+                    </span>
                     <p className={styles.caption}>{m.alt || m.url.split("/").pop()}</p>
                   </button>
                 </li>

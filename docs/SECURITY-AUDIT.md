@@ -5,7 +5,7 @@
 | Risk | Severity | Fix |
 |------|----------|-----|
 | Login lockout only in memory (15 min / 5 tries) | High | Postgres-backed lock: **3** failed logins per email → **12h** suspend; IP login flood limit |
-| Sessions **14 days** | Medium | Default **24h** (`SESSION_MAX_HOURS`) |
+| Sessions **14 days** | Medium | Default **8h** (`SESSION_MAX_HOURS`, max 12h) |
 | Password change left old sessions valid | High | `revokeAllSessionsForUser` on password update |
 | Logout | OK | Server session row deleted (unchanged) |
 | Middleware trusted cookie presence only for `/api/permission` | Medium | Routes still validate via `getSessionUser()`; unknown paths probed |
@@ -39,6 +39,20 @@
 | Invalid CMS session cookie reaching shell | Medium | CMS layout redirect; API session probe in middleware |
 | Sharp decompress DoS on featured crop | Low | `limitInputPixels` on crop pipeline |
 
+## Pass (2026-01-02) — MFA & hardening
+
+| Item | Fix |
+|------|-----|
+| Permission login without second factor | **Email MFA**: 6-digit code, **5 min** TTL, **hashed** in `auth_mfa_challenges`, **one-time use** (`used_at`) |
+| Short-lived sessions | Default **8h** server session (cookie matches DB `expires_at`) |
+| Password change / logout | Password update **revokes all sessions**; logout **deletes** session row (unchanged, verified) |
+| Debug in production | `assertNoDebugMode()` on boot (`DEBUG` / `NODE_DEBUG` forbidden) |
+| Upload abuse | **120/hour/IP** on permission image + audio upload routes; content sniff + rotated names (existing) |
+| Server fingerprint | `poweredByHeader: false` + `docs/VPS-NGINX.md` (`server_tokens off`) |
+| MFA / login brute force | IP + email lockouts on login; burst + failure lock on MFA verify |
+
+**Local dev:** set `MFA_EMAIL_ENABLED=false` to skip email MFA when SMTP is not configured (production requires SMTP for codes).
+
 ## Pen-test pass (2026-01-01, #2) — fixed in code
 
 | Risk | Severity | Fix |
@@ -53,7 +67,7 @@
 | Risk | Severity | Notes |
 |------|----------|--------|
 | GET one-click mailing **unsubscribe** | Low | Email UX; optional confirm POST later |
-| **10 min idle** logout is client-only | Medium | Shorten `SESSION_MAX_HOURS`; server sessions still up to 24h |
+| Idle timeout | Low | **10 min** idle calls `logoutAction` (server session deleted) |
 | Route-probe blocks **per PM2 worker** | Low | Single instance or Redis later |
 | Compromised **editor** can publish + email confirmed list | Medium | Strong passwords, audit review; editors cannot push/settings/users |
 | `/api/health` exposes DB reachability | Low | No secrets; monitor externally if desired |

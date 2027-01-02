@@ -7,8 +7,9 @@ import { db } from "@/lib/db";
 import { sessions, users } from "@/drizzle/schema";
 
 const COOKIE = "tewc_session";
-/** Short-lived session (hours). */
-const MAX_AGE_HOURS = Number(process.env.SESSION_MAX_HOURS ?? "24");
+const configuredHours = Number(process.env.SESSION_MAX_HOURS ?? "8");
+/** Short-lived CMS sessions (default 8h, max 12h). */
+const MAX_AGE_HOURS = Math.min(12, Math.max(1, configuredHours));
 
 export type SessionUser = {
   id: string;
@@ -16,7 +17,7 @@ export type SessionUser = {
   role: "admin" | "editor";
 };
 
-function hashToken(token: string): string {
+export function hashSessionToken(token: string): string {
   return createHash("sha256").update(`${token}:${getSigningPepper()}`).digest("hex");
 }
 
@@ -28,7 +29,7 @@ export async function getSessionUser(): Promise<SessionUser | null> {
   const jar = await cookies();
   const token = jar.get(COOKIE)?.value;
   if (!token) return null;
-  const tokenHash = hashToken(token);
+  const tokenHash = hashSessionToken(token);
   const now = new Date();
   const row = await db
     .select({
@@ -45,19 +46,24 @@ export async function getSessionUser(): Promise<SessionUser | null> {
   return { id: u.id, email: u.email, role: u.role };
 }
 
-export async function login(email: string, password: string): Promise<boolean> {
-  const row = await db.select().from(users).where(eq(users.email, email)).limit(1);
+export async function verifyUserPassword(email: string, password: string): Promise<string | null> {
+  const normalized = email.trim().toLowerCase();
+  const row = await db.select().from(users).where(eq(users.email, normalized)).limit(1);
   const user = row[0];
-  if (!user) return false;
+  if (!user) return null;
   const ok = await bcrypt.compare(password, user.passwordHash);
-  if (!ok) return false;
+  if (!ok) return null;
+  return user.id;
+}
+
+export async function createSessionForUser(userId: string): Promise<void> {
   await db.delete(sessions).where(lt(sessions.expiresAt, new Date()));
   const token = randomBytes(32).toString("hex");
   const expiresAt = new Date();
   expiresAt.setHours(expiresAt.getHours() + MAX_AGE_HOURS);
   await db.insert(sessions).values({
-    userId: user.id,
-    tokenHash: hashToken(token),
+    userId,
+    tokenHash: hashSessionToken(token),
     expiresAt,
   });
   const jar = await cookies();
@@ -68,6 +74,13 @@ export async function login(email: string, password: string): Promise<boolean> {
     path: "/",
     expires: expiresAt,
   });
+}
+
+/** @deprecated Use verifyUserPassword + MFA + createSessionForUser */
+export async function login(email: string, password: string): Promise<boolean> {
+  const userId = await verifyUserPassword(email, password);
+  if (!userId) return false;
+  await createSessionForUser(userId);
   return true;
 }
 
@@ -75,7 +88,7 @@ export async function logout(): Promise<void> {
   const jar = await cookies();
   const token = jar.get(COOKIE)?.value;
   if (token) {
-    await db.delete(sessions).where(eq(sessions.tokenHash, hashToken(token)));
+    await db.delete(sessions).where(eq(sessions.tokenHash, hashSessionToken(token)));
   }
   jar.delete(COOKIE);
 }

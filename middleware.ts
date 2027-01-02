@@ -53,7 +53,8 @@ export async function middleware(request: NextRequest) {
   }
 
   const session = request.cookies.get(TEWC_SESSION_COOKIE)?.value;
-  const isLogin = pathname === "/permission/login";
+  const isLogin =
+    pathname === "/permission/login" || pathname.startsWith("/permission/login/");
 
   if (pathname.startsWith("/permission") && !isLogin) {
     if (!session) {
