@@ -1,6 +1,7 @@
 import { listCategories } from "@/lib/posts";
 import { listMedia } from "@/lib/media";
 import { PostEditorForm } from "@/components/PostEditorForm";
+import { getScheduleServerNowMs, getScheduleTimezone } from "@/lib/schedule-clock";
 import { cms as ui } from "../../../cms-classes";
 
 export default async function NewPostPage() {
@@ -21,6 +22,8 @@ export default async function NewPostPage() {
         </div>
       </div>
       <PostEditorForm
+        scheduleServerNowMs={getScheduleServerNowMs()}
+        scheduleTimezone={getScheduleTimezone()}
         categories={categories.map((c) => ({ id: c.id, name: c.name }))}
         mediaItems={mediaItems.map((m) => ({
           id: m.id,

@@ -68,7 +68,7 @@ curl -sS -X POST https://moneywisdomjournal.com/api/cron/publish-scheduled \
 # {"published":0} or {"published":1}
 ```
 
-**Timezone:** the CMS `datetime-local` schedule is interpreted in the **server’s local timezone** (often UTC on VPS). If your editorial timezone differs, either set the server TZ or schedule with that offset in mind.
+**Timezone:** the CMS `datetime-local` schedule is interpreted in the **server’s local timezone** (often UTC on VPS). The post editor shows **Server now** in that zone. Optional `SCHEDULE_TIMEZONE` (e.g. `Africa/Lagos`) overrides `TZ` for display only; parsing still follows Node’s timezone unless you set `TZ` on the process.
 
 ## 5. Email (SMTP)
 

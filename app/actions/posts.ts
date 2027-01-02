@@ -98,7 +98,7 @@ export async function savePostAction(formData: FormData) {
     : null;
   const scheduleFields =
     scheduledAt && !Number.isNaN(scheduledAt.getTime()) && scheduledAt > now
-      ? { scheduledAt, status: "scheduled" as const }
+      ? { scheduledAt, status: "scheduled" as const, publishedAt: null }
       : {};
 
   if (parsed.data.id) {

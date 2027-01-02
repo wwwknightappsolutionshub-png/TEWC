@@ -433,6 +433,18 @@
   border-radius: 6px;
 }
 
+.cms-ui-inputDatetime {
+  width: auto;
+  max-width: 100%;
+  min-width: 16.5rem;
+}
+
+.cms-ui-scheduleClock {
+  margin: 0 0 0.35rem;
+  font-size: 0.85rem;
+  color: #5a6358;
+}
+
 .cms-ui-textarea {
   min-height: 4.5rem;
   resize: vertical;

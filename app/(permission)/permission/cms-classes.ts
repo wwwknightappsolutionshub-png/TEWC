@@ -42,6 +42,8 @@ export const cms = {
   field: "cms-ui-field",
   label: "cms-ui-label",
   input: "cms-ui-input",
+  inputDatetime: "cms-ui-inputDatetime",
+  scheduleClock: "cms-ui-scheduleClock",
   textarea: "cms-ui-textarea",
   select: "cms-ui-select",
   checkboxRow: "cms-ui-checkboxRow",

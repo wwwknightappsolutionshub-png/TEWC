@@ -1,9 +1,18 @@
-import { and, asc, desc, eq, isNotNull, ne, not, or, sql } from "drizzle-orm";
+import { and, asc, desc, eq, isNotNull, lte, ne, not, or, sql, type SQL } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import { db } from "@/lib/db";
 import { categories, media, posts, users } from "@/drizzle/schema";
 
 const LIST_CAP = 200;
+
+/** Public site: published posts whose go-live time has passed (scheduled queue uses `status = scheduled`). */
+export function publishedLiveOnSite(now: Date = new Date()): SQL {
+  return and(
+    eq(posts.status, "published"),
+    isNotNull(posts.publishedAt),
+    lte(posts.publishedAt, now),
+  )!;
+}
 
 export async function listPublishedForSite() {
   return db
@@ -26,7 +35,7 @@ export async function listPublishedForSite() {
     .from(posts)
     .innerJoin(categories, eq(posts.categoryId, categories.id))
     .leftJoin(media, eq(posts.featuredMediaId, media.id))
-    .where(and(eq(posts.status, "published"), eq(posts.isFeatured, false)))
+    .where(and(publishedLiveOnSite(), eq(posts.isFeatured, false)))
     .orderBy(asc(posts.sortOrder), desc(posts.publishedAt))
     .limit(LIST_CAP);
 }
@@ -52,7 +61,7 @@ export async function listPublishedPodcasts() {
     .leftJoin(podcastMedia, eq(posts.podcastMediaId, podcastMedia.id))
     .where(
       and(
-        eq(posts.status, "published"),
+        publishedLiveOnSite(),
         or(isNotNull(posts.podcastMediaId), isNotNull(posts.podcastYoutubeUrl)),
       ),
     )
@@ -78,7 +87,7 @@ export async function getFeaturedPublished() {
     .from(posts)
     .innerJoin(categories, eq(posts.categoryId, categories.id))
     .leftJoin(media, eq(posts.featuredMediaId, media.id))
-    .where(and(eq(posts.status, "published"), eq(posts.isFeatured, true)))
+    .where(and(publishedLiveOnSite(), eq(posts.isFeatured, true)))
     .limit(1);
   return rows[0] ?? null;
 }
@@ -112,7 +121,7 @@ export async function getPublishedBySlug(slug: string) {
     .leftJoin(ogMedia, eq(posts.ogMediaId, ogMedia.id))
     .leftJoin(cardMedia, eq(posts.featuredMediaId, cardMedia.id))
     .leftJoin(podcastMedia, eq(posts.podcastMediaId, podcastMedia.id))
-    .where(and(eq(posts.slug, slug), eq(posts.status, "published")))
+    .where(and(eq(posts.slug, slug), publishedLiveOnSite()))
     .limit(1);
   return rows[0] ?? null;
 }
@@ -136,7 +145,7 @@ export async function listRelatedPublished(categoryId: string, excludeSlug: stri
     .where(
       and(
         eq(posts.categoryId, categoryId),
-        eq(posts.status, "published"),
+        publishedLiveOnSite(),
         not(eq(posts.slug, excludeSlug)),
       ),
     )
@@ -183,7 +192,7 @@ export async function listPublishedByCategorySlug(categorySlug: string) {
       and(
         eq(categories.slug, categorySlug),
         eq(categories.isPublished, true),
-        eq(posts.status, "published"),
+        publishedLiveOnSite(),
       ),
     )
     .orderBy(asc(posts.sortOrder), desc(posts.publishedAt))

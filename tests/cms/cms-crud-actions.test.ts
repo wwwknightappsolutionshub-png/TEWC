@@ -175,6 +175,51 @@ describe("CMS CRUD (server actions + permission API)", () => {
     expect(row[0]).toBeUndefined();
   });
 
+  whenReady(() => dbUp, "posts: scheduled hidden on site until go-live", async () => {
+    await installSessionForEmail(ADMIN);
+    const { savePostAction, publishPostAction } = await import("@/app/actions/posts");
+    const { listPublishedForSite, getPublishedBySlug } = await import("@/lib/posts");
+    const { publishDueScheduledPosts } = await import("@/lib/scheduled");
+
+    const slug = uniqueSlug("scheduled-post");
+    const bodyJson = lexicalBodyWithText("Scheduled visibility body.");
+    const future = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
+    const scheduledAt = future.toISOString().slice(0, 16);
+
+    const createFd = new FormData();
+    createFd.set("title", "Scheduled visibility");
+    createFd.set("slug", slug);
+    createFd.set("excerpt", "Not on homepage yet.");
+    createFd.set("categoryId", categoryIdForPosts);
+    createFd.set("bodyJson", bodyJson);
+    createFd.set("scheduledAt", scheduledAt);
+
+    const createdRes = await savePostAction(createFd);
+    const postId = (createdRes as { id: string }).id;
+    created.postIds.push(postId);
+
+    const pub = await publishPostAction(postId, { scheduledAt });
+    expect(pub).toMatchObject({ ok: true, mode: "scheduled" });
+
+    const row = await db.select().from(posts).where(eq(posts.id, postId)).limit(1);
+    expect(row[0]?.status).toBe("scheduled");
+    expect(row[0]?.publishedAt).toBeNull();
+
+    const onSite = await listPublishedForSite();
+    expect(onSite.some((p) => p.slug === slug)).toBe(false);
+    expect(await getPublishedBySlug(slug)).toBeNull();
+
+    await db
+      .update(posts)
+      .set({ scheduledAt: new Date(Date.now() - 60_000) })
+      .where(eq(posts.id, postId));
+    await publishDueScheduledPosts();
+
+    const afterLive = await listPublishedForSite();
+    expect(afterLive.some((p) => p.slug === slug)).toBe(true);
+    expect(await getPublishedBySlug(slug)).not.toBeNull();
+  });
+
   whenReady(() => dbUp, "posts: reorder for /insights", async () => {
     await installSessionForEmail(ADMIN);
     const { savePostAction, publishPostAction, reorderPostsAction } = await import(

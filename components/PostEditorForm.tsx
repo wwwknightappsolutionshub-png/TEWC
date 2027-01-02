@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { ScheduleCountdown } from "@/components/cms/ScheduleCountdown";
+import { ScheduleServerClock } from "@/components/cms/ScheduleServerClock";
 import { LexicalPostEditor } from "@/components/LexicalPostEditor";
 import { CmsImagePickerField } from "@/components/cms/CmsImagePickerField";
 import { PodcastAudioUploadField } from "@/components/cms/PodcastAudioUploadField";
@@ -41,6 +42,8 @@ export function PostEditorForm({
   post,
   categories,
   mediaItems,
+  scheduleServerNowMs,
+  scheduleTimezone,
 }: {
   post?: {
     id: string;
@@ -63,6 +66,8 @@ export function PostEditorForm({
   };
   categories: Category[];
   mediaItems: MediaItem[];
+  scheduleServerNowMs: number;
+  scheduleTimezone: string;
 }) {
   const router = useRouter();
   const { notifySuccess, notifyError } = useActionFeedback();
@@ -389,10 +394,14 @@ export function PostEditorForm({
 
       <div className={ui.field}>
         <label className={ui.label} htmlFor="scheduledAt">
-          Schedule (local time)
+          Schedule (server time)
         </label>
+        <ScheduleServerClock
+          serverNowMs={scheduleServerNowMs}
+          timezone={scheduleTimezone}
+        />
         <input
-          className={ui.input}
+          className={`${ui.input} ${ui.inputDatetime}`}
           type="datetime-local"
           id="scheduledAt"
           name="scheduledAt"
@@ -400,8 +409,9 @@ export function PostEditorForm({
           onChange={(e) => setScheduleInput(e.target.value)}
         />
         <p className={ui.hint}>
-          Set a future date, then click <strong>Publish</strong> to queue until that time (cron runs
-          every few minutes). Use <strong>Publish now</strong> to ignore the schedule.
+          Pick a future date/time in the server clock above, then click <strong>Schedule publish</strong>{" "}
+          to queue until then (cron runs every few minutes). Use <strong>Publish now</strong> to ignore
+          the schedule.
         </p>
       </div>
 
