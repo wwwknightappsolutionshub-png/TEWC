@@ -355,15 +355,14 @@ export function PostEditorForm({
         )}
       </fieldset>
 
-      <div className={ui.formGrid}>
-        <CmsImagePickerField
-          label="OG image"
-          name="ogMediaId"
-          mediaItems={mediaItems}
-          defaultMediaId={post?.ogMediaId ?? ""}
-          hint="Social share image; upload or pick from library."
-        />
-      </div>
+      <CmsImagePickerField
+        className={ui.fieldFull}
+        label="OG image"
+        name="ogMediaId"
+        mediaItems={mediaItems}
+        defaultMediaId={post?.ogMediaId ?? ""}
+        hint="Social share image; upload or pick from library."
+      />
 
       <div className={ui.formGrid}>
         <div className={ui.field}>
@@ -392,22 +391,24 @@ export function PostEditorForm({
         </div>
       </div>
 
-      <div className={ui.field}>
+      <div className={ui.scheduleBlock}>
         <label className={ui.label} htmlFor="scheduledAt">
           Schedule (server time)
         </label>
-        <ScheduleServerClock
-          serverNowMs={scheduleServerNowMs}
-          timezone={scheduleTimezone}
-        />
-        <input
-          className={`${ui.input} ${ui.inputDatetime}`}
-          type="datetime-local"
-          id="scheduledAt"
-          name="scheduledAt"
-          value={scheduleInput}
-          onChange={(e) => setScheduleInput(e.target.value)}
-        />
+        <div className={ui.scheduleField}>
+          <ScheduleServerClock
+            serverNowMs={scheduleServerNowMs}
+            timezone={scheduleTimezone}
+          />
+          <input
+            className={`${ui.input} ${ui.inputDatetime}`}
+            type="datetime-local"
+            id="scheduledAt"
+            name="scheduledAt"
+            value={scheduleInput}
+            onChange={(e) => setScheduleInput(e.target.value)}
+          />
+        </div>
         <p className={ui.hint}>
           Pick a future date/time in the server clock above, then click <strong>Schedule publish</strong>{" "}
           to queue until then (cron runs every few minutes). Use <strong>Publish now</strong> to ignore
